@@ -39,7 +39,7 @@ export function openTrophy(app, t, { reveal = true } = {}) {
       art, h("h1", KINDS[t.kind].name), h("p.lead", `${d.palette.name} edition${d.series > 1 ? ` · Series ${d.series}` : ""}`),
       h("p.tv-line", `${t.day} days in a row · ${fmtDate(t.date)}`),
       h("p.muted.small", `There are ${DESIGNS} different trophies in a series, always in the same order. Keep your streak going to uncover the next one.`),
-      h(".foot", h("button.btn.primary", { type: "button", onclick: close }, reveal ? "Brilliant" : "Close"))));
+      h(".foot", h("button.btn.primary", { type: "button", onclick: close }, reveal ? "Continue" : "Close"))));
   function close() { clearInterval(timer); root.classList.remove("in"); setTimeout(() => root.remove(), 250); document.body.classList.remove("pq-open"); if (reveal) app.markTrophySeen(t.id); }
   let timer = null;
   document.body.append(root); document.body.classList.add("pq-open"); requestAnimationFrame(() => root.classList.add("in"));

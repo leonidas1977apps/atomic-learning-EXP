@@ -582,3 +582,7 @@ body.pq-open { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) { .welcome * { animation:none !important; } }
 .welcome .points { gap:10px; margin-top:12px; } .welcome .points li { padding:11px 16px; }
 @media (max-height: 860px) { .welcome .lead { display:none; } .welcome .brandlogo img { width:84px; height:84px; } .welcome .brand-name { font-size:clamp(42px,12vw,54px); } .welcome .tagline { margin-top:6px; } }
+/* build 18: trophy reveal spacing and centring */
+.tv-cel { height:306px; margin-bottom:34px; }
+.tv-cel .cel { margin:0 auto; left:0; right:0; }
+.tv-body { align-items:center; } .tv-body > * { margin-left:auto; margin-right:auto; text-align:center; }

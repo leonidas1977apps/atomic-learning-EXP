@@ -8,7 +8,7 @@ import { PROVIDERS } from "../ai/providers.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
 import { THEMES, applyTheme, getTheme, setTheme, getAudience, setAudience } from "./theme.js";
 
-export function openSettings(app) {
+export function openSettings(app, ui) {
   const s = app.state; const close = closeSheet;
   const cats = new Set(s.user?.preferredCategories || []);
   const cfg = s.settings;
@@ -41,6 +41,6 @@ export function openSettings(app) {
         provider, model, url, key],
       h("h4", "Version"), h("p.muted", VERSION),
       h("h4", "Developer"), h(".row.wrap",
-        h("button.btn", { onclick: () => { app.advanceDay(); close(); } }, "Simulate next day"),
+        h("button.btn", { onclick: () => { app.advanceDay(); close(); ui?.go("today"); } }, "Simulate next day"),   // TEST ONLY (pre-alpha): jumps straight to tomorrow's first bite. Remove before release.
         h("button.btn", { onclick: () => { const a = h("a", { href: "data:application/json," + encodeURIComponent(app.store.export()), download: "atomic-learning.json" }); a.click(); } }, "Export data")))));
 }
