@@ -7,7 +7,7 @@ import { activePack } from "../core/pack.js";
 import { storyStep } from "./story.js";
 import { startPlacement, currentQuestion, answer, isDone, buildLevel, defaultLevel, LEVEL_NAMES } from "../core/placement.js";
 
-const STEPS = ["audience", "profile", "mascot", "quiz", "result"];
+const STEPS = ["audience", "profile", "mascot"];   // the bar covers setup only; the quick check has its own progress bar and the result is the last screen
 const flow = { step: "story", audience: null, agreed: false, mascot: null, name: "", picked: new Set(), placement: null, level: null, intro: true };
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
