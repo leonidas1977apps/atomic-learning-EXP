@@ -1,7 +1,7 @@
 // First-run flow: welcome -> profile (name + interests) -> placement quiz -> result.
 import { h, mount } from "./dom.js";
 import { CATEGORIES } from "../core/models.js";
-import { setAudience } from "./theme.js";
+import { setAudience, previewAudience, applyTheme } from "./theme.js";
 import { startPlacement, currentQuestion, answer, isDone, buildLevel, defaultLevel, LEVEL_NAMES } from "../core/placement.js";
 
 const STEPS = ["welcome", "audience", "profile", "quiz", "result"];
@@ -27,7 +27,7 @@ function welcome(go) {
       h("li", h("b", "Up to 3 topics a day"), h("span", "Each one takes under a minute to read.")),
       h("li", h("b", "Built on what you know"), h("span", "Every lesson connects to something you've already learned.")),
       h("li", h("b", "A map that grows"), h("span", "Watch your knowledge branch out over time."))),
-    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 3")));
+    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 4")));
 }
 
 function audience(go) {
@@ -35,7 +35,7 @@ function audience(go) {
   const sync = () => { next.disabled = !(flow.audience && flow.agreed); };
   const opts = [["u16", "Under 16"], ["adult", "16 or over"]];
   const btns = opts.map(([v, label]) => h("button.aud", { type: "button", "aria-pressed": String(flow.audience === v),
-    onclick: () => { flow.audience = v; btns.forEach((b, i) => b.setAttribute("aria-pressed", String(opts[i][0] === v))); sync(); } }, label));
+    onclick: () => { flow.audience = v; previewAudience(v); btns.forEach((b, i) => b.setAttribute("aria-pressed", String(opts[i][0] === v))); sync(); } }, label));
   const tick = h("input", { type: "checkbox", checked: flow.agreed, onchange: (e) => { flow.agreed = e.target.checked; sync(); } });
   sync();
   return h(".onb-body",
@@ -49,7 +49,7 @@ function audience(go) {
         h("li", "Under-16 mode shows no videos and makes no connections to outside services."),
         h("li", "You can change your age range any time in Settings."),
         h("li", h("i", "This is a draft and will be reviewed before any public release.")))),
-    h(".foot", next, h("button.btn.ghost", { onclick: () => go("welcome") }, "Back")));
+    h(".foot", next, h("button.btn.ghost", { onclick: () => { applyTheme({ fade: true }); go("welcome"); } }, "Back")));
 }
 
 function profile(go) {
@@ -65,7 +65,7 @@ function profile(go) {
     h("label.field", h("span", flow.audience === "u16" ? "Pick a nickname (not your real name)" : "What should we call you?"), name),
     h("label.field", h("span", "What are you curious about?"), h("small", "Pick one or more. You can change this later.")),
     h(".picks", cards),
-    h(".foot", next, h("button.btn.ghost", { onclick: () => go("welcome") }, "Back")));
+    h(".foot", next, h("button.btn.ghost", { onclick: () => go("audience") }, "Back")));
 }
 
 function quiz(go, app, draw) {

@@ -310,9 +310,9 @@ details.advanced { margin-top:8px; border-top:1px solid var(--sheet-line,var(--l
 .streak14 .muted.small { margin:10px 0 0; }
 
 /* EXP: appearance control */
-.seg { background:none; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0 4px; }
-.seg button { border:1.5px solid var(--sheet-line, var(--line)); background:var(--sheet-card, var(--card)); color:var(--ink); font:inherit; font-weight:600; padding:11px 6px; border-radius:12px; cursor:pointer; }
-.seg button[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.optseg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0 4px; }
+.optseg button { border:1.5px solid var(--sheet-line, var(--line)); background:var(--sheet-card, var(--card)); color:var(--ink); font:inherit; font-weight:600; padding:11px 6px; border-radius:12px; cursor:pointer; }
+.optseg button[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
 
 /* EXP: mixed palette. Light = Paper Planet, Dark = Night Orbit, Kids (under 16) = Sunny Field. */
 :root { --bg:#f6ecdc; --card:#fffaf0; --ink:#3a2a1f; --muted:#7a6652; --line:#e6d6bb; --accent:#d9623b; --ok:#5d9b6a; --on-accent:#fff; --sheet:#fffaf0; --sheet-card:#f6ecdc; --sheet-line:#e6d6bb; }
@@ -328,4 +328,12 @@ details.advanced { margin-top:8px; border-top:1px solid var(--sheet-line,var(--l
 .agree { display:flex; gap:12px; align-items:flex-start; font-size:14px; color:var(--muted); line-height:1.4; margin:6px 0 10px; cursor:pointer; }
 .agree input { width:22px; height:22px; margin-top:1px; flex:none; accent-color:var(--accent); }
 ul.terms { margin:8px 0 0; padding-left:18px; font-size:14px; color:var(--muted); } ul.terms li { margin:4px 0; }
-.seg.two { grid-template-columns:1fr 1fr; }
+.optseg.two { grid-template-columns:1fr 1fr; }
+
+/* EXP build 4: map tabs as two separate pills; smooth theme fade */
+.map-ctrl { left:16px; right:16px; top:12px; }
+.segs { display:flex; gap:8px; border:0; border-radius:0; overflow:visible; background:none; }
+.segs .seg { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px; padding:9px 18px; font-size:14px; font-weight:700; line-height:1.2; }
+.segs .seg.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+:root.theme-fade, :root.theme-fade *, :root.theme-fade *::before, :root.theme-fade *::after { transition:background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease, stroke .5s ease, box-shadow .5s ease !important; }
+@media (prefers-reduced-motion: reduce) { :root.theme-fade, :root.theme-fade * { transition:none !important; } }
