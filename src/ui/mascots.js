@@ -49,11 +49,12 @@ export function starBurst(wrap) {
 }
 
 /** Mascot with a star above its head that pops in, then shines. tier "session" adds confetti. */
-export function celebration(id, { tier = "session", message = "", auto = true } = {}) {
+export function celebration(id, { tier = "session", message = "", auto = true, count = null } = {}) {
   ensureSprite();
   const win = h(".cel", { "data-tier": tier });
   const starEl = svg("svg", { viewBox: "0 0 40 40", class: "cel-star", "aria-hidden": "true" },
     svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: "var(--gold)", stroke: "var(--dk)", "stroke-width": 1.5, "stroke-linejoin": "round" }));
+  if (count != null) { const t = String(count); starEl.append(svg("text", { x: 20, y: t.length > 1 ? 25 : 26, "text-anchor": "middle", "font-size": t.length > 1 ? 13 : 16, "font-weight": 900, "font-family": "inherit", fill: "var(--dk)" }, t)); win.setAttribute("aria-label", `${count} bite${count === 1 ? "" : "s"} learned today`); win.setAttribute("role", "img"); }
   win.append(mascotSvg(id, "cel-hero"), starEl);
   SPARKS.forEach(([x, y, d]) => win.append(svg("svg", { viewBox: "0 0 20 20", class: "cel-spark", "aria-hidden": "true", style: { "--sx": x + "px", "--sy": y + "px", "--sd": d + "s" } },
     svg("path", { d: "M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z", fill: "currentColor" }))));
