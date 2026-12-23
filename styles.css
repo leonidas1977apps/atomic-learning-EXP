@@ -414,3 +414,7 @@ ul.terms { margin:8px 0 0; padding-left:18px; font-size:14px; color:var(--muted)
 .reset-btn { font:inherit; font-size:13px; font-weight:700; height:34px; padding:0 12px; border-radius:10px; border:1px solid color-mix(in srgb,#d6455d 55%,var(--line)); background:var(--card); color:#d6455d; cursor:pointer; }
 .textlink { display:block; margin:14px auto 4px; padding:8px 12px; background:none; border:0; font:inherit; font-weight:700; font-size:15px; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .textlink:disabled { opacity:.55; cursor:default; text-decoration:none; }
+/* build 7b: keep Reset reachable during onboarding (the rest of the header stays hidden there) */
+body.onb .top { display:block; position:fixed; top:max(8px,env(safe-area-inset-top)); right:12px; z-index:30; padding:0; }
+body.onb .top .brand, body.onb .top #gear { display:none; }
+body.onb .reset-btn { height:30px; font-size:12px; padding:0 10px; opacity:.85; }

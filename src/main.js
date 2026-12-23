@@ -6,8 +6,9 @@ import { renderMap } from "./ui/map.js";
 import { renderHistory } from "./ui/history.js";
 import { openTopicSheet } from "./ui/detail.js";
 import { openSettings } from "./ui/settings.js";
-import { renderOnboarding, resetOnboarding } from "./ui/onboarding.js";
-import { closeSheet } from "./ui/sheet.js";
+import { h } from "./ui/dom.js";
+import { renderOnboarding } from "./ui/onboarding.js";
+import { openSheet, closeSheet } from "./ui/sheet.js";
 import { applyTheme } from "./ui/theme.js";
 import { activatePack } from "./core/pack.js";
 import { mascotSvg } from "./ui/mascots.js";
@@ -41,10 +42,17 @@ const ui = {
   },
 };
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => { ui.go(b.dataset.tab); main.scrollTo(0, 0); }));
-// Pre-alpha: one-tap reset back to the very start of onboarding, always visible.
+// Pre-alpha reset: one "are you sure?" sheet, then wipe all saved data and reload at the app's root (no hash or query).
 document.getElementById("reset").addEventListener("click", () => {
-  closeSheet(); resetOnboarding(); main.replaceChildren(); app.reset(); applyTheme({ fade: true });
-  tab = "today"; history.replaceState(null, "", location.pathname); main.scrollTo?.(0, 0);
+  openSheet(h(".sheet-body.confirm",
+    h("h2.title", "Start again from the beginning?"),
+    h("p.muted", "This clears everything saved on this device (your name, buddy, age range, progress and settings) and takes you back to the first screen."),
+    h(".row", { style: { gap: "10px", marginTop: "14px" } },
+      h("button.btn.danger", { type: "button", style: { flex: "1" }, onclick: () => {
+        try { localStorage.clear(); sessionStorage.clear(); } catch { /* private mode */ }
+        location.replace(location.origin + location.pathname);
+      } }, "Yes, reset"),
+      h("button.btn", { type: "button", style: { flex: "1" }, onclick: closeSheet }, "No"))));
 });
 document.getElementById("gear").addEventListener("click", () => openSettings(app));
 app.store.subscribe(() => {

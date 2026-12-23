@@ -32,7 +32,7 @@ function welcome(go) {
       h("li", h("b", "Up to 3 topics a day"), h("span", "Each one takes under a minute to read.")),
       h("li", h("b", "Built on what you know"), h("span", "Every lesson connects to something you've already learned.")),
       h("li", h("b", "A map that grows"), h("span", "Watch your knowledge branch out over time."))),
-    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 7")));
+    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 7b")));
 }
 
 function audience(go, app) {
