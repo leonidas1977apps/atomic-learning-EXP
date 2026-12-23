@@ -3,6 +3,7 @@
 import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
 import { startTourWhenReady } from "./tour.js";
+import { setMapMode } from "./map.js";
 import { sfx } from "./sound.js";
 import { openPopQuiz } from "./popquiz.js";
 import { openTrophy } from "./trophy-ui.js";
@@ -177,6 +178,6 @@ function finishPage(app, ui) {
       h(".row2", h("button.btn.primary", { type: "button", onclick: () => openPopQuiz(app) }, "Start pop quiz"), h("button.textlink", { type: "button", onclick: (e) => { e.currentTarget.closest(".popcard").remove(); } }, "Not now")))
     : next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
-    h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"),
+    h("button.btn.primary", { onclick: () => { setMapMode("mine"); ui.go("map"); } }, "See your knowledge map"),
     h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, h("span", "Still hungry for more?"), h("span.sep", "›"), h("span", "Start next session")));
 }

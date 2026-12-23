@@ -592,3 +592,6 @@ body.pq-open { overflow:hidden; }
 .welcome .points { gap:5px; margin-top:6px; } .welcome .points li { padding:6px 14px; gap:1px; }
 .welcome .brandlogo { margin-bottom:0; }
 .welcome.onb-body { gap:9px; }
+/* build 20: Material map controls */
+.zoom .icon { width:40px; height:40px; display:grid; place-items:center; padding:0; color:var(--ink); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.zoom .icon svg { width:24px; height:24px; display:block; }

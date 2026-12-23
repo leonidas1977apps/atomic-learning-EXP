@@ -100,9 +100,9 @@ export function renderMap(root, app, ui) {
   const stats = [...ms.progress.keys()].length;
   const ctrl = h(".map-ctrl",
     h(".segs", ["mine", "all"].map((m) => h("button.seg", { class: mode === m ? "on" : "", onclick: () => { mode = m; needsFit = true; ui.rerender(); } }, m === "mine" ? "My map" : "All topics"))),
-    h(".zoom", h("button.icon", { onclick: () => { const r = size(); zoomAt(r.width / 2, r.height / 2, 1.3); }, "aria-label": "Zoom in" }, "+"),
-      h("button.icon", { onclick: () => { const r = size(); zoomAt(r.width / 2, r.height / 2, 1 / 1.3); }, "aria-label": "Zoom out" }, "−"),
-      h("button.icon", { onclick: fit, "aria-label": "Fit" }, "⤢")));
+    h(".zoom", h("button.icon", { onclick: () => { const r = size(); zoomAt(r.width / 2, r.height / 2, 1.3); }, "aria-label": "Zoom in" }, mi("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")),
+      h("button.icon", { onclick: () => { const r = size(); zoomAt(r.width / 2, r.height / 2, 1 / 1.3); }, "aria-label": "Zoom out" }, mi("M19 13H5v-2h14v2z")),
+      h("button.icon", { onclick: fit, "aria-label": "Fit to screen" }, mi("M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"))));
   const chipsEl = h(".next-chips", ms.suggestions.map((c) => h("button.chip.sug", { style: { "--c": CATEGORIES[c.topic.category].color }, onclick: () => ui.openTopic(c.topic.id) }, c.topic.title)));
   const wrap = h(".chips-wrap", chipsEl, h("button.more-chips", { type: "button", "aria-label": "Show more suggestions", onclick: () => chipsEl.scrollBy({ left: chipsEl.clientWidth * 0.7, behavior: "smooth" }) }, "›"));
   const upd = () => { wrap.classList.toggle("can-left", chipsEl.scrollLeft > 4); wrap.classList.toggle("can-right", chipsEl.scrollLeft + chipsEl.clientWidth < chipsEl.scrollWidth - 4); };
@@ -114,3 +114,7 @@ export function renderMap(root, app, ui) {
   requestAnimationFrame(upd);
   requestAnimationFrame(() => { if (needsFit) { fit(); needsFit = false; } else apply(); });
 }
+
+export function setMapMode(m) { mode = m; }
+// Material Design icon (24px grid)
+function mi(d) { return svg("svg", { viewBox: "0 0 24 24", width: 24, height: 24, "aria-hidden": "true" }, svg("path", { d, fill: "currentColor" })); }
