@@ -43,6 +43,9 @@ function tick(t) {   // tiny hi-hat: a burst of filtered noise
 export const jingle = {
   /** Must be called from a tap/click once; afterwards bars can start any time. Returns true when sound is available. */
   unlock() { const c = ensure(); if (!c) return false; if (c.state === "suspended") c.resume?.(); unlocked = true; return true; },
+  /** Try to start with no tap at all (works only where the browser already allows sound). Resolves true if the audio is running. */
+  autostart() { const c = ensure(); if (!c) return Promise.resolve(false); unlocked = true; if (c.state === "running") return Promise.resolve(true);
+    return Promise.race([c.resume?.().then(() => c.state === "running"), new Promise((r) => setTimeout(() => r(false), 350))]).catch(() => false); },
   get ready() { return unlocked && !!ctx && ctx.state !== "suspended"; },
   /** Play the bar that belongs to story scene `i` (0-based). */
   playBar(i) {

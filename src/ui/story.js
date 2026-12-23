@@ -57,29 +57,40 @@ export function storyStep(go) {
   const stage = h(".story-stage"), cap = h(".story-cap"), segs = h(".story-segs", SCENES.map(() => h("i", h("b"))));
   const cta = h("button.btn.primary.story-go", { type: "button", onclick: () => leave() }, "Let's go");
   const skip = h("button.btn.ghost.story-skip", { type: "button", onclick: () => leave() }, "Skip");
+  const back = h("button.btn.ghost.story-skip", { type: "button", onclick: () => prev() }, "‹ Back");
+  const replay = h("button.btn.ghost.story-skip.story-replay", { type: "button", onclick: () => { i = 0; draw(); } }, "View intro again");
+  const row = h(".story-row", back, skip);
   let played = -1, gone = false;
   const speaker = (on) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
   // sound is on by default; the hint doubles as the mute control
   const hint = h("button.story-hint", { type: "button", onclick: (e) => { e.stopPropagation(); const on = !isSoundOn(); setSoundOn(on); if (on) { jingle.unlock(); played = i; jingle.playBar(i); } paintSnd(); } });
-  const paintSnd = () => { const on = isSoundOn(); hint.textContent = on ? "Sound on · tap here to mute" : "Sound off · tap here for sound"; };
+  const paintSnd = () => { const on = isSoundOn(); hint.textContent = !on ? "Sound off · tap here for sound" : jingle.ready ? "Sound on · tap here to mute" : "Tap the screen to start the music"; };
   const bar = () => { if (isSoundOn() && jingle.ready) { played = i; jingle.playBar(i); } paintSnd(); };
-  // browsers only allow sound after a tap: the first tap anywhere unlocks it and joins the music at the current scene
-  const unlockOnTap = () => { if (gone) return; jingle.unlock(); setTimeout(() => { if (!gone && played !== i && isSoundOn()) { played = i; jingle.playBar(i); } paintSnd(); }, 380); };
-  document.addEventListener("pointerdown", unlockOnTap, { once: true, capture: true });
-  const leave = () => { gone = true; clearTimeout(timer); jingle.stop(); document.removeEventListener("pointerdown", unlockOnTap, true); go("welcome"); };
+  // sound is on by default. Browsers only allow it after a tap, so we try silently first; if that is blocked, the first tap on the story
+  // only starts the music (it does not skip a scene) and the music joins in at the current scene.
+  let swallow = false;
+  const startSound = () => { if (gone || !isSoundOn()) return; jingle.autostart().then((ok) => { if (gone) return; if (ok && played !== i) { played = i; jingle.playBar(i); } paintSnd(); }); };
+  const unlockOnTap = (e) => { if (gone) return; document.removeEventListener("pointerdown", unlockOnTap, true);
+    if (e.target.closest?.(".story-body") && !jingle.ready && isSoundOn()) swallow = true;
+    jingle.unlock(); setTimeout(() => { if (!gone && played !== i && isSoundOn() && jingle.ready) { played = i; jingle.playBar(i); } paintSnd(); }, 380); };
+  const swallowClick = (e) => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } };
+  document.addEventListener("pointerdown", unlockOnTap, { capture: true });
+  document.addEventListener("click", swallowClick, { capture: true });
+  const leave = () => { gone = true; clearTimeout(timer); jingle.stop(); document.removeEventListener("pointerdown", unlockOnTap, true); document.removeEventListener("click", swallowClick, true); go("welcome"); };
   const draw = () => {
     const sc = SCENES[i];
     stage.replaceChildren(svg("svg", { viewBox: "0 0 320 290", class: `story-art s${i}`, role: "img", "aria-label": sc.title, html: sc.art() }));
     cap.replaceChildren(h("h1.story-title", sc.title), h("p.lead", sc.sub));
     [...segs.children].forEach((s, k) => { s.className = k < i ? "done" : k === i ? "now" : ""; });
-    cta.hidden = i !== last; skip.hidden = i === last; clearTimeout(timer); bar();
+    cta.hidden = i !== last; replay.hidden = i !== last; row.hidden = i === last; back.style.visibility = i === 0 ? "hidden" : "visible"; clearTimeout(timer); bar();
     if (i < last && !reduced()) timer = setTimeout(() => { i++; draw(); }, STORY_MS);
   };
   const next = () => { if (i < last) { i++; draw(); } };
+  const prev = () => { if (i > 0) { i--; draw(); } };
   const el = h(".story", { style: { "--ms": STORY_MS + "ms" } },
     h(".story-top", segs), hint,
-    h(".story-body", { onclick: next }, stage, cap),
-    h(".foot", cta, skip));
-  draw();
+    h(".story-body", { onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); (e.clientX - r.left < r.width * 0.28 ? prev : next)(); } }, stage, cap),
+    h(".foot", cta, replay, row));
+  draw(); startSound();
   return el;
 }

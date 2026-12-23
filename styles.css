@@ -506,3 +506,9 @@ body.onb .top { display:none; }
 body.tour-lock main, body.tour-lock nav, body.tour-lock .top, body.tour-lock #nav-handle { pointer-events:none; touch-action:none; }
 body.tour-lock .slide-scroll, body.tour-lock main { overflow:hidden !important; }
 body.tour-lock { overflow:hidden; }
+/* build 9.3: centred story progress, back/replay, finish next-session link */
+.story-segs { margin-right:0; } .story-top { padding-right:0; }
+.story-row { display:flex; justify-content:space-between; align-items:center; width:100%; }
+.story .foot { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:96px; }
+.story-replay { align-self:center; } .story-replay[hidden], .story-row[hidden] { display:none; }
+.textlink .sep { text-decoration:none; display:inline-block; }
