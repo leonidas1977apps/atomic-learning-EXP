@@ -586,3 +586,9 @@ body.pq-open { overflow:hidden; }
 .tv-cel { height:306px; margin-bottom:34px; }
 .tv-cel .cel { margin:0 auto; left:0; right:0; }
 .tv-body { align-items:center; } .tv-body > * { margin-left:auto; margin-right:auto; text-align:center; }
+/* build 19: tighter welcome screen, one-line tagline */
+.welcome .tagline { font-size:15px; white-space:nowrap; margin-top:6px; }
+.welcome .brand-name { margin-top:3px; }
+.welcome .points { gap:5px; margin-top:6px; } .welcome .points li { padding:6px 14px; gap:1px; }
+.welcome .brandlogo { margin-bottom:0; }
+.welcome.onb-body { gap:9px; }

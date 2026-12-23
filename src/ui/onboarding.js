@@ -7,7 +7,7 @@ import { activePack } from "../core/pack.js";
 import { storyStep } from "./story.js";
 import { startPlacement, currentQuestion, answer, isDone, buildLevel, defaultLevel, LEVEL_NAMES } from "../core/placement.js";
 
-const STEPS = ["welcome", "audience", "profile", "mascot", "quiz", "result"];
+const STEPS = ["audience", "profile", "mascot", "quiz", "result"];
 const flow = { step: "story", audience: null, agreed: false, mascot: null, name: "", picked: new Set(), placement: null, level: null, intro: true };
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
@@ -17,7 +17,7 @@ export function resetOnboarding() { Object.assign(flow, { step: "story", audienc
 export function renderOnboarding(root, app) {
   const go = (step) => { flow.step = step; draw(); root.scrollTo?.(0, 0); };
   const draw = () => {
-    const dots = flow.step === "story" ? null : h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
+    const dots = (flow.step === "story" || flow.step === "welcome" || flow.step === "quiz") ? null : h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
     const body = { story: storyStep, welcome, audience, profile, mascot, quiz, result }[flow.step](go, app, draw);
     mount(root, h(".onb", dots, body));
   };
@@ -64,7 +64,7 @@ function profile(go) {
   const sync = () => { next.disabled = flow.picked.size === 0; };
   const cards = Object.entries(CATEGORIES).map(([id, c]) => h("button.pick", { class: flow.picked.has(id) ? "sel" : "", style: { "--c": c.color },
     onclick: (e) => { flow.picked.has(id) ? flow.picked.delete(id) : flow.picked.add(id); e.currentTarget.classList.toggle("sel"); sync(); } },
-    h("i.swatch"), h("span", c.label), h("em.tick", "✓")));
+    h("i.swatch"), h("span", titleCase(c.label)), h("em.tick", "✓")));
   sync();
   return h(".onb-body",
     h("h1", "Let's set you up"),
@@ -132,3 +132,6 @@ function result(go, app) {
     h("p.muted.small", "Too easy or too hard? Tap a level to change it. You can also change it later in Settings."),
     h(".foot", h("button.btn.primary", { onclick: () => { const n = flow.name.trim(); const cats = [...flow.picked]; app.onboard(n, cats, lv, flow.audience || "adult", flow.mascot || "owl"); } }, "Start my first session")));
 }
+
+const SMALL = new Set(["and", "of", "the", "in", "to", "a", "for", "on"]);
+function titleCase(s) { return s.split(" ").map((w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(" "); }

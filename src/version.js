@@ -1,2 +1,2 @@
 // Shown only in Settings > Advanced. Bump this with each build.
-export const VERSION = "EXP build 18";
+export const VERSION = "EXP build 19";
