@@ -4,7 +4,11 @@ import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
 import { startTourWhenReady } from "./tour.js";
 import { offerInstall } from "./install.js";
+import { offerConsent } from "./consent.js";
+import { track } from "../analytics.js";
 import { setMapMode } from "./map.js";
+import { openTopicSheet } from "./detail.js";
+import { closeSheet } from "./sheet.js";
 import { sfx } from "./sound.js";
 import { openPopQuiz } from "./popquiz.js";
 import { openTrophy } from "./trophy-ui.js";
@@ -30,7 +34,7 @@ export function renderToday(root, app, ui) {
   }
   if (view && view.sessionId === session.id && root.contains(view.el)) return view.refresh();
   view = build(root, app, ui, session.id);
-  if (!s.user.toured && !tourQueued) { tourQueued = true; startTourWhenReady(app, () => { app.setToured(); offerInstall(3500); }).finally(() => { tourQueued = false; }); }   // first run only: freeze, render everything, then coach marks
+  if (!s.user.toured && !tourQueued) { tourQueued = true; startTourWhenReady(app, () => { app.setToured(); track("tour_done"); offerConsent(1500); offerInstall(3500); }).finally(() => { tourQueued = false; }); }   // first run only: freeze, render everything, then coach marks
 }
 
 function build(root, app, ui, sessionId) {
@@ -179,7 +183,9 @@ function finishPage(app, ui) {
     (() => { const left = 7 - (st.live % 7); return h("p.trophy-hint", left === 7 ? "Trophy earned! Come back tomorrow to start the next one." : `Come back tomorrow: ${left} more day${left === 1 ? "" : "s"} to your ${st.live >= 7 ? "next" : "first"} trophy.`); })(),
     app.quizDue() ? h(".popcard", h("b", "Replay time!"), h("p", `See how much stayed with you from your last ${RULE} bites. ${QUIZ_LEN} quick questions, skip any time.`),
       h(".row2", h("button.btn.primary", { type: "button", onclick: () => openPopQuiz(app) }, "Start replay"), h("button.textlink", { type: "button", onclick: (e) => { e.currentTarget.closest(".popcard").remove(); } }, "Not now")))
-    : next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
+    : next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => openTopicSheet(app, next.id, ui, {
+        onStart: async () => { const s = await app.moreSession(next.id); closeSheet(); if (!s) ui.go("today"); },     // the topic they just read about leads the next session
+        onKnown: async () => { app.completeTopic(next.id, { confidence: 3 }); closeSheet(); await app.moreSession(); } }) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
     h("button.btn.primary", { onclick: () => { setMapMode("mine"); ui.go("map"); } }, "See your knowledge map"),
     h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, h("span", "Still hungry for more?"), h("span.sep", "›"), h("span", "Start next session")));

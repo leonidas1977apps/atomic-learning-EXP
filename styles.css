@@ -642,3 +642,5 @@ body.pq-open #sheet { z-index:95; }
 .install-bar .ib-go { width:auto; min-width:92px; margin:0; padding:9px 16px; white-space:nowrap; }
 .ib-text span { font-size:12px; }
 body[data-tab=today] .install-bar { bottom:calc(env(safe-area-inset-bottom) + 146px); }
+/* build 29: finish-page topic sheet: primary Start, quiet "I already know this" beneath */
+.sheet-body .actions .textlink { margin:8px auto 0; }

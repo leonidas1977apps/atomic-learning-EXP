@@ -3,6 +3,7 @@ import { h, mount } from "./dom.js";
 import { CATEGORIES } from "../core/models.js";
 import { setAudience, previewAudience, applyTheme } from "./theme.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
+import { track } from "../analytics.js";
 import { activePack } from "../core/pack.js";
 import { storyStep } from "./story.js";
 import { startPlacement, currentQuestion, answer, isDone, buildLevel, defaultLevel, LEVEL_NAMES } from "../core/placement.js";
@@ -16,7 +17,9 @@ export function resetOnboarding() { Object.assign(flow, { step: "story", audienc
 
 export function renderOnboarding(root, app) {
   const go = (step) => { flow.step = step; draw(); root.scrollTo?.(0, 0); };
+  let lastStep = null;
   const draw = () => {
+    if (flow.step !== lastStep) { lastStep = flow.step; track("onboarding_step", { step: flow.step }); }
     const dots = (flow.step === "story" || flow.step === "welcome" || flow.step === "quiz" || flow.step === "result") ? null : h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
     const body = { story: storyStep, welcome, audience, profile, mascot, quiz, result }[flow.step](go, app, draw);
     mount(root, h(".onb", dots, body));

@@ -4,6 +4,7 @@ import { h, svg } from "./dom.js";
 import { MASCOTS, ensureSprite } from "./mascots.js";
 import { trophySvg } from "./trophies.js";
 import { jingle, isSoundOn, setSoundOn } from "./sound.js";
+import { track } from "../analytics.js";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const M = Object.fromEntries(MASCOTS.map((m) => [m.id, m]));
@@ -85,7 +86,7 @@ export function storyStep(go) {
   const swallowClick = (e) => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } };
   document.addEventListener("pointerdown", unlockOnTap, { capture: true });
   document.addEventListener("click", swallowClick, { capture: true });
-  const leave = () => { gone = true; clearTimeout(timer); jingle.stop(); document.removeEventListener("pointerdown", unlockOnTap, true); document.removeEventListener("click", swallowClick, true); go("welcome"); };
+  const leave = () => { track("intro_exit", { scene: i + 1, of: SCENES.length }); gone = true; clearTimeout(timer); jingle.stop(); document.removeEventListener("pointerdown", unlockOnTap, true); document.removeEventListener("click", swallowClick, true); go("welcome"); };
   const draw = () => {
     const sc = SCENES[i];
     stage.replaceChildren(svg("svg", { viewBox: "0 0 320 290", class: `story-art s${i}`, role: "img", "aria-label": sc.title, html: sc.art() }));

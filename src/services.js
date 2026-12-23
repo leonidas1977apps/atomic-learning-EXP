@@ -1,5 +1,6 @@
 // Application service layer: orchestrates store + engine + AI. The UI only talks to this object.
 import { kindFor } from "./core/trophies.js";
+import { track } from "./analytics.js";
 import { quizDue, untilNext, buildQuiz, medalFor, gauge, applyVerdict } from "./core/popquiz.js";
 import { createUser, createStreak, uid } from "./core/models.js";
 import { buildGraph } from "./core/graph.js";
@@ -29,6 +30,7 @@ export function createApp(store, topics) {
 
     onboard(name, categories, level = null, audience = "adult", mascot = "owl") {
       store.update((s) => { s.user = createUser(name || "Learner", categories, level, audience); s.user.mascot = mascot; s.streak = createStreak(s.user.id); });
+      track("onboarding_complete", { level: level?.name || "Beginner", topics_picked: categories.length });
     },
     setAudience(a) {
       a = a === "u16" ? "u16" : "adult";
@@ -54,12 +56,13 @@ export function createApp(store, topics) {
     /** The newest session dated today (there can be extra "continue learning" ones). */
     todaySession() { const today = app.today(); return [...store.state.sessions].reverse().find((x) => x.date === today) || null; },
     /** Another session on the same day for anyone who wants to keep going. Returns it, or null when nothing is left to offer. */
-    async moreSession() {
+    async moreSession(forceTopicId = null) {
       const s = store.state; const today = app.today();
-      let session = generateSession({ graph, completions: s.completions, sessions: s.sessions, user: s.user, today });
+      let session = generateSession({ graph, completions: s.completions, sessions: s.sessions, user: s.user, today, forceTopicId });
       if (!session.items.length) return null;
       session = await app.enrich(session);
       store.update((st) => { st.sessions.push(session); });
+      track("next_session_start", { chosen_topic: !!forceTopicId });
       return session;
     },
 
@@ -95,6 +98,7 @@ export function createApp(store, topics) {
 
     /** Mark a session item learned. Records Completion, updates session status and streak. */
     completeItem(itemId, { confidence = 2, notes = "" } = {}) {
+      let info = null;
       store.update((s) => {
         const session = s.sessions.find((x) => x.items.some((i) => i.id === itemId));
         const item = session.items.find((i) => i.id === itemId);
@@ -102,11 +106,14 @@ export function createApp(store, topics) {
         item.completionStatus = "completed";
         session.status = session.items.every((i) => i.completionStatus === "completed") ? "completed" : "in_progress";
         app._record(s, item.topicId, itemId, confidence, notes);
+        info = { kind: item.kind, rating: confidence, position: item.order, done: session.status === "completed", n: session.items.length };
       });
+      if (info) { track("bite_learned", { kind: info.kind, rating: info.rating, position: info.position }); if (info.done) track("session_complete", { bites: info.n, streak: store.state.streak?.current || 0 }); }
     },
     /** Review/learn a topic outside of a session (Topic Detail). */
     completeTopic(topicId, { confidence = 2, notes = "" } = {}) {
       store.update((s) => app._record(s, topicId, null, confidence, notes));
+      track("topic_marked_known", { rating: confidence });
     },
     _record(s, topicId, sessionItemId, confidenceRating, notes) {
       const date = app.today();
@@ -115,6 +122,7 @@ export function createApp(store, topics) {
       s.streak = recordCompletionDay(s.streak, date); s.user.learningStreak = s.streak.current;
       // a trophy for every 7 days in a row. Art follows the global order earned (n), the name follows the position in this streak.
       const cur = s.streak.current, list = (s.trophies ||= []);
+      if (cur > before && cur % 7 === 0 && list.at(-1)?.date !== date) track("trophy_earned", { day: cur });
       if (cur > before && cur % 7 === 0 && list.at(-1)?.date !== date) list.push({ id: uid("tro"), n: list.length + 1, kind: kindFor(cur), date, day: cur, seen: false });
     },
 
@@ -134,6 +142,7 @@ export function createApp(store, topics) {
         const before = s.user.level.overall;
         res = verdict === "down" ? { moved: [], after: {}, before, afterOverall: before, canStepDown: cats.some((c) => (s.user.level.categories[c] ?? before) > 1) } : applyVerdict(s.user.level, verdict, cats, LEVEL_NAMES);
         s.quizzes.push({ id: uid("quiz"), date: app.today(), total, correct, medal: medal?.kind || null, verdict, levelBefore: before, levelAfter: s.user.level.overall, moved: res.moved, categories: cats, atCount: s.completions.length }); });
+      track("replay_finish", { correct, total, medal: medal?.kind || "none", verdict });
       return { medal: medal?.kind || null, verdict, cats, ...res };
     },
     /** The learner accepted the suggestion after a hard quiz: ease every subject asked about back one level. */
@@ -143,7 +152,7 @@ export function createApp(store, topics) {
       return res;
     },
     /** Skipped: no penalty, no medal; the next quiz is due after 9 more bites. */
-    skipQuiz() { store.update((s) => { (s.quizzes ||= []).push({ id: uid("quiz"), date: app.today(), skipped: true, atCount: s.completions.length }); }); },
+    skipQuiz() { track("replay_skip"); store.update((s) => { (s.quizzes ||= []).push({ id: uid("quiz"), date: app.today(), skipped: true, atCount: s.completions.length }); }); },
     quizzes: () => store.state.quizzes || [],
     progress: () => buildProgress(store.state.completions),
     streak: () => ({ ...store.state.streak, live: liveStreak(store.state.streak, app.today()) }),

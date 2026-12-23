@@ -4,6 +4,7 @@ import { CATEGORIES } from "../core/models.js";
 import { isSoundOn, setSoundOn } from "./sound.js";
 import { VERSION } from "../version.js";
 import { installRow } from "./install.js";
+import { choice, setConsent, track } from "../analytics.js";
 import { LEVEL_NAMES } from "../core/placement.js";
 import { PROVIDERS } from "../ai/providers.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
@@ -28,6 +29,9 @@ export function openSettings(app, ui) {
         if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Tap again to switch"; note.hidden = false; setTimeout(() => { delete btn.dataset.armed; btn.textContent = t; note.hidden = true; }, 4000); return; }
         setAudience(v, true); app.setAudience(v); setTimeout(() => { close(); location.reload(); }, 550); } }, t))), note]; })(),
     h("h4", "Sound"), (() => { const seg = h(".optseg.two", { role: "group", "aria-label": "Sound" }, [[true, "On"], [false, "Off"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(isSoundOn() === v), onclick: () => { setSoundOn(v); [...seg.children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === (v ? 0 : 1)))); } }, t))); return seg; })(),
+    getAudience() === "u16" ? null : [h("h4", "Anonymous usage stats"), h("p.muted", "Helps us improve Atomic. Never your name or answers."),
+      (() => { const seg = h(".optseg.two", { role: "group", "aria-label": "Anonymous usage stats" }, [[true, "On"], [false, "Off"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(choice() === (v ? "yes" : "no")),
+        onclick: () => { if (!v) track("analytics_opt_out"); setConsent(v); seg.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === (v ? 0 : 1)))); } }, t))); return seg; })()],
     h("h4", "Appearance"), getAudience() === "u16" ? h("p.muted", "Under-16 mode uses the bright Sunny theme.") : (() => { const seg = h(".optseg", { role: "group", "aria-label": "Appearance" }, THEMES.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(getTheme() === v), onclick: () => { setTheme(v); seg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(THEMES[i][0] === v))); } }, t))); return seg; })(),
     s.user && [h("h4", "Your level"), h("p.muted", `Placed as ${s.user.level?.name || "Beginner"}. Adjust if it feels too easy or too hard.`), levelSel,
       h("h4", "Interests"), h(".chips", Object.entries(CATEGORIES).map(([id, c]) => h("button.chip.big", { class: cats.has(id) ? "sel" : "", style: { "--c": c.color },

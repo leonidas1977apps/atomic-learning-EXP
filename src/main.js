@@ -14,6 +14,8 @@ import { applyTheme } from "./ui/theme.js";
 import { activatePack } from "./core/pack.js";
 import { mascotSvg } from "./ui/mascots.js";
 import { initInstall, offerInstall } from "./ui/install.js";
+import { offerConsent } from "./ui/consent.js";
+import { track } from "./analytics.js";
 initInstall();
 applyTheme();
 
@@ -66,7 +68,9 @@ app.store.subscribe(() => {
   if (open && !document.querySelector("#sheet .sheet-body input")) { /* keep sheet; detail re-renders itself */ }
 });
 ui.rerender();
-if (app.state.user?.toured) offerInstall(6000);   // returning, already toured: offer once things are quiet
+window.app = app;
+try { track("app_open", { returning: !!app.state.user, bites_total: app.state.completions.length, streak: app.state.user ? app.streak().live : 0 }); } catch { /* never block the app */ }
+if (app.state.user?.toured) { offerConsent(3000); offerInstall(6000); }   // returning, already toured: offer once things are quiet
 window.app = app; // handy for debugging in the console
 
 // soft tap sound on buttons and tabs (not on the rating buttons, which play the star sound; not in the intro story or tour)

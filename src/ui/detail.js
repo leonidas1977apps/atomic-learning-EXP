@@ -8,7 +8,8 @@ import { videoSearchUrl } from "../core/sessionEngine.js";
 import { dayIndex } from "../core/dates.js";
 
 /** Bottom-sheet Topic Detail. */
-export function openTopicSheet(app, topicId, ui) {
+/** `flow` (optional) is used from the finish page: { onStart, onKnown } turns the main button into "Start this session" with "I already know this" as a quiet link beneath. */
+export function openTopicSheet(app, topicId, ui, flow = null) {
   const body = h(".sheet-body"); const stack = []; let current = topicId;   // stack lets "Back" retrace topics opened from inside the sheet
   const open = (id) => { stack.push(current); render(id); }; const back = () => render(stack.pop());
   const render = (id) => { current = id;
@@ -22,7 +23,9 @@ export function openTopicSheet(app, topicId, ui) {
     body.style.setProperty("--c", CATEGORIES[t.category].color);
     const slot = h(".actions");
     const showPanel = () => mount(slot, completionPanel({ label: p ? "Save review" : "Save", onSave: (r) => { app.completeTopic(id, r); render(id); } }));
-    mount(slot, h("button.btn.primary", { onclick: showPanel }, p ? "Review again" : "I already know this"));
+    if (flow && !p) mount(slot, h("button.btn.primary", { type: "button", onclick: (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = "Starting…"; flow.onStart(); } }, "Start this session"),
+      h("button.textlink", { type: "button", onclick: (e) => { e.currentTarget.disabled = true; flow.onKnown(); } }, "I already know this"));
+    else mount(slot, h("button.btn.primary", { onclick: showPanel }, p ? "Review again" : "I already know this"));
     mount(body,
       stack.length ? h("button.back-link.sheet-back", { type: "button", onclick: back }, "← Back") : null,
       h(".row", catBadge(t.category), diffDots(t.difficulty), p && h("span.tag", p.count > 1 ? `Reviewed ${p.count - 1}×` : "Learned"), p && isDue(p, app.today()) && h("span.tag.review", "Due for review")),

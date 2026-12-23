@@ -25,7 +25,8 @@ export function pickTopics(ctx, size) {
   const best = (filter) => cands.filter((c) => !picked.includes(c) && c.topic.estimatedReadSec <= budget && filter(c))
     .sort((a, b) => b.score + bonus(b) - (a.score + bonus(a)))[0];
 
-  const anchor = best((c) => c.kind === "new") || best((c) => c.kind === "review" && c.due) || best(() => true);
+  const forced = ctx.forceTopic && cands.find((c) => c.topic.id === ctx.forceTopic && c.topic.estimatedReadSec <= budget);   // the learner chose "Start this session" on a specific topic
+  const anchor = forced || best((c) => c.kind === "new") || best((c) => c.kind === "review" && c.due) || best(() => true);
   if (anchor) take(anchor);
   // one relevant due review (retrieval practice), chosen to connect with the anchor
   if (size >= 2 && ctx.progress.size >= 2) { const r = best((c) => c.kind === "review" && c.due); if (r) take(r); }
@@ -69,9 +70,9 @@ export function explainConnection(ctx, topic, earlierInSession, kind) {
 export const videoSearchUrl = (title) => `https://www.youtube.com/results?search_query=${encodeURIComponent(title + " explained")}`;
 
 /** Generate a LearningSession for `today`. Deterministic per (user, date, progress). */
-export function generateSession({ graph, completions, sessions, user, today }) {
+export function generateSession({ graph, completions, sessions, user, today, forceTopicId = null }) {
   const rng = seededRng(`${user.id}:${today}:${completions.length}`);
-  const ctx = buildContext({ graph, completions, sessions, user, today, rng });
+  const ctx = buildContext({ graph, completions, sessions, user, today, rng }); ctx.forceTopic = forceTopicId;
   const size = Math.max(1, Math.min(LIMITS.maxTopics, user.preferences?.sessionSize || 3));
   const picks = pickTopics(ctx, size);
   const sessionId = uid("sess");

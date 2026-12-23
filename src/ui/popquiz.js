@@ -5,6 +5,7 @@ import { CATEGORIES } from "../core/models.js";
 import { LEVEL_NAMES } from "../core/placement.js";
 import { QUIZ_LEN } from "../core/popquiz.js";
 import { sfx } from "./sound.js";
+import { track } from "../analytics.js";
 import { jingle } from "./sound.js";
 import { openTopicSheet } from "./detail.js";
 
@@ -14,7 +15,7 @@ const MEDAL_TEXT = { gold: ["Gold star", "Every single one stayed with you."], s
 export function openPopQuiz(app, onClose = () => {}) {
   if (document.querySelector(".pq")) return;
   jingle.unlock();   // this runs from a tap, so sound is allowed from here on
-  const qs = app.buildQuiz(); if (!qs.length) return;
+  const qs = app.buildQuiz(); if (!qs.length) return; track("replay_start");
   let i = 0, correct = 0, locked = false; const answers = [];
   const root = h(".pq", { role: "dialog", "aria-modal": "true", "aria-label": "Replay" });
   const close = () => { root.classList.remove("in"); document.body.classList.remove("pq-open"); setTimeout(() => root.remove(), 250); onClose(); };
