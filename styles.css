@@ -499,3 +499,10 @@ body[data-tab=today].on-finish .cel { margin-top:70px; }
 .finish-card { position:absolute; left:50%; top:calc(50% - 22px); width:360px; max-width:none; gap:12px; transform:translate(-50%,-50%) scale(var(--fs,1)); transform-origin:50% 50%; }
 body[data-tab=today].on-finish .cel { margin-top:34px; }
 .finish-card h2 { margin:0; }
+/* build 9.1: sound hint is the mute control; no Reset during onboarding */
+.story-hint { background:none; border:0; font:inherit; font-size:13px; font-weight:700; cursor:pointer; padding:6px 10px; animation:none; }
+body.onb .top { display:none; }
+/* build 9.2: from the moment the first-run tour is queued until it ends, the app behind it is frozen (no taps, no scrolling, no momentum) */
+body.tour-lock main, body.tour-lock nav, body.tour-lock .top, body.tour-lock #nav-handle { pointer-events:none; touch-action:none; }
+body.tour-lock .slide-scroll, body.tour-lock main { overflow:hidden !important; }
+body.tour-lock { overflow:hidden; }

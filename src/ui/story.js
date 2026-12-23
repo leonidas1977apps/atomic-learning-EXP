@@ -59,10 +59,9 @@ export function storyStep(go) {
   const skip = h("button.btn.ghost.story-skip", { type: "button", onclick: () => leave() }, "Skip");
   let played = -1, gone = false;
   const speaker = (on) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
-  const hint = h(".story-hint", "Tap anywhere for sound");
-  const snd = h("button.story-snd", { type: "button", "aria-label": "Sound", onclick: (e) => { e.stopPropagation();
-    const on = !isSoundOn(); setSoundOn(on); if (on) { jingle.unlock(); played = i; jingle.playBar(i); } paintSnd(); } });
-  const paintSnd = () => { const on = isSoundOn(); snd.innerHTML = speaker(on); snd.setAttribute("aria-pressed", String(on)); snd.setAttribute("aria-label", on ? "Sound on" : "Sound off"); hint.hidden = !on || jingle.ready; };
+  // sound is on by default; the hint doubles as the mute control
+  const hint = h("button.story-hint", { type: "button", onclick: (e) => { e.stopPropagation(); const on = !isSoundOn(); setSoundOn(on); if (on) { jingle.unlock(); played = i; jingle.playBar(i); } paintSnd(); } });
+  const paintSnd = () => { const on = isSoundOn(); hint.textContent = on ? "Sound on · tap here to mute" : "Sound off · tap here for sound"; };
   const bar = () => { if (isSoundOn() && jingle.ready) { played = i; jingle.playBar(i); } paintSnd(); };
   // browsers only allow sound after a tap: the first tap anywhere unlocks it and joins the music at the current scene
   const unlockOnTap = () => { if (gone) return; jingle.unlock(); setTimeout(() => { if (!gone && played !== i && isSoundOn()) { played = i; jingle.playBar(i); } paintSnd(); }, 380); };
@@ -78,7 +77,7 @@ export function storyStep(go) {
   };
   const next = () => { if (i < last) { i++; draw(); } };
   const el = h(".story", { style: { "--ms": STORY_MS + "ms" } },
-    h(".story-top", snd, segs), hint,
+    h(".story-top", segs), hint,
     h(".story-body", { onclick: next }, stage, cap),
     h(".foot", cta, skip));
   draw();

@@ -24,7 +24,7 @@ export function renderToday(root, app, ui) {
   }
   if (view && view.sessionId === session.id && root.contains(view.el)) return view.refresh();
   view = build(root, app, ui, session.id);
-  if (!s.user.toured && !tourQueued) { tourQueued = true; setTimeout(() => { tourQueued = false; if (!app.state.user?.toured && document.querySelector(".slide.bite")) startTour(app, () => app.setToured()); }, 900); }   // first run only
+  if (!s.user.toured && !tourQueued) { tourQueued = true; document.body.classList.add("tour-lock"); setTimeout(() => { tourQueued = false; if (!app.state.user?.toured && document.querySelector(".slide.bite")) startTour(app, () => app.setToured()); else document.body.classList.remove("tour-lock"); }, 900); }   // first run only
 }
 
 function build(root, app, ui, sessionId) {

@@ -21,7 +21,7 @@ export function startTour(app, onDone = () => {}) {
   const hole = h(".tour-hole"), line = h(".tour-line", h("i")), card = h(".tour-card");
   const root = h(".tour", { role: "dialog", "aria-modal": "true", "aria-label": "Quick tour" }, hole, line, card);
   let i = -1;
-  const end = () => { removeEventListener("resize", place); root.classList.remove("in"); setTimeout(() => root.remove(), 250); onDone(); };
+  const end = () => { document.body.classList.remove("tour-lock"); removeEventListener("resize", place); root.classList.remove("in"); setTimeout(() => root.remove(), 250); onDone(); };
   const go = (n) => { i = n; if (i >= steps.length) return end();
     document.querySelector(`${LIVE} .slide-scroll`)?.scrollTo?.(0, 0);
     const s = steps[i]; const last = i === steps.length - 1;
@@ -46,5 +46,5 @@ export function startTour(app, onDone = () => {}) {
     line.classList.toggle("up", !below);
   }
   addEventListener("resize", place);
-  document.body.append(root); requestAnimationFrame(() => root.classList.add("in")); go(0);
+  document.body.classList.add("tour-lock"); document.body.append(root); requestAnimationFrame(() => root.classList.add("in")); go(0);
 }
