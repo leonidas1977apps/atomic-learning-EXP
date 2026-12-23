@@ -19,9 +19,10 @@ export function createApp(store, topics) {
     today: () => addDays(dayStr(), store.state.settings.dayOffset || 0),
     get layout() { return (layout ||= computeLayout(graph)); },
 
-    onboard(name, categories, level = null) {
-      store.update((s) => { s.user = createUser(name || "Learner", categories, level); s.streak = createStreak(s.user.id); });
+    onboard(name, categories, level = null, audience = "adult") {
+      store.update((s) => { s.user = createUser(name || "Learner", categories, level, audience); s.streak = createStreak(s.user.id); });
     },
+    setAudience(a) { store.update((s) => { if (s.user) s.user.audience = a === "u16" ? "u16" : "adult"; }); },
     /** Manually override placement (all categories). */
     setLevel(n) {
       store.update((s) => { const l = s.user.level; l.overall = n; l.name = ["", "Beginner", "Intermediate", "Advanced"][n]; for (const c of Object.keys(l.categories)) l.categories[c] = n; });
@@ -52,6 +53,7 @@ export function createApp(store, topics) {
 
     /** Rewrite lessons with the configured LLM; any failure falls back to the seed lessons. */
     async enrich(session) {
+      if (store.state.user?.audience === "u16") return session;   // under-16 mode never sends anything to an outside AI service
       const cfg = store.state.settings; const provider = getProvider(cfg.provider);
       if (!provider.generate || (provider.needsKey && !cfg.apiKey)) return session;
       const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);

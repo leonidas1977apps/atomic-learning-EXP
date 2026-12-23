@@ -2,6 +2,7 @@ import { h } from "./dom.js";
 import { openSheet, closeSheet } from "./sheet.js";
 import { CATEGORIES } from "../core/models.js";
 import { PROVIDERS } from "../ai/providers.js";
+import { THEMES, getTheme, setTheme, getAudience, setAudience } from "./theme.js";
 
 export function openSettings(app) {
   const s = app.state; const close = closeSheet;
@@ -15,6 +16,9 @@ export function openSettings(app) {
   const size = h("select", [1, 2, 3].map((n) => h("option", { value: n, selected: n === (s.user?.preferences.sessionSize || 3) }, `${n} topic${n > 1 ? "s" : ""} per day`)));
   openSheet(h(".sheet-body.settings",
     h("h2.title", "Settings"),
+    h("h4", "Age range"), (() => { const opts = [["u16", "Under 16"], ["adult", "16 or over"]]; const cur = s.user?.audience || getAudience();
+      return h(".seg.two", { role: "group", "aria-label": "Age range" }, opts.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(cur === v), onclick: () => { if (v === cur) return; setAudience(v); app.setAudience(v); close(); location.reload(); } }, t))); })(),
+    h("h4", "Appearance"), getAudience() === "u16" ? h("p.muted", "Under-16 mode uses the bright Sunny theme.") : (() => { const seg = h(".seg", { role: "group", "aria-label": "Appearance" }, THEMES.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(getTheme() === v), onclick: () => { setTheme(v); seg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(THEMES[i][0] === v))); } }, t))); return seg; })(),
     s.user && [h("h4", "Your level"), h("p.muted", `Placed as ${s.user.level?.name || "Beginner"}. Adjust if it feels too easy or too hard.`), levelSel,
       h("h4", "Interests"), h(".chips", Object.entries(CATEGORIES).map(([id, c]) => h("button.chip.big", { class: cats.has(id) ? "sel" : "", style: { "--c": c.color },
       onclick: (e) => { cats.has(id) ? cats.delete(id) : cats.add(id); e.currentTarget.classList.toggle("sel"); } }, c.label))), h("h4", "Session size"), size],
@@ -24,8 +28,8 @@ export function openSettings(app) {
       if (s.user) app.setPreferences({ categories: [...cats], sessionSize: Number(size.value) }); close(); } }, "Save"),
     // Technical options live behind one collapsed section so ordinary users never meet API keys or Reset by accident.
     h("details.advanced", h("summary", "Advanced"),
-      h("h4", "Lesson writer"), h("p.muted", "Offline uses the built-in lessons. Pick an LLM to have it rewrite each day's session with your learning history in the prompt."),
-      provider, model, url, key,
+      getAudience() === "u16" ? null : [h("h4", "Lesson writer"), h("p.muted", "Offline uses the built-in lessons. Pick an LLM to have it rewrite each day's session with your learning history in the prompt."),
+        provider, model, url, key],
       h("h4", "Developer"), h(".row.wrap",
         h("button.btn", { onclick: () => { app.advanceDay(); close(); } }, "Simulate next day"),
         h("button.btn", { onclick: () => { const a = h("a", { href: "data:application/json," + encodeURIComponent(app.store.export()), download: "atomic-learning.json" }); a.click(); } }, "Export data"),

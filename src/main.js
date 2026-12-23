@@ -7,6 +7,8 @@ import { renderHistory } from "./ui/history.js";
 import { openTopicSheet } from "./ui/detail.js";
 import { openSettings } from "./ui/settings.js";
 import { renderOnboarding } from "./ui/onboarding.js";
+import { applyTheme } from "./ui/theme.js";
+applyTheme();
 
 // Visit /?reset to wipe saved progress (and any old cached app shell) and see the welcome flow again.
 if (new URLSearchParams(location.search).has("reset")) {

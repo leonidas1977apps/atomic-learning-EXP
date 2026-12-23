@@ -56,7 +56,7 @@ function build(root, app, ui, sessionId) {
   }
   function refresh() {
     const session = cur();
-    precacheThumbs(session.items.map((x) => x.videoUrl));   // warm every thumbnail for today's bites up front
+    if (app.state.user?.audience !== "u16") precacheThumbs(session.items.map((x) => x.videoUrl));   // warm every thumbnail for today's bites up front
     slides.forEach((s, i) => s.update(session.items[i], unlocked()));
     mount(finish, finishPage(app, ui));
     if (idx > unlocked()) idx = unlocked();
@@ -78,6 +78,7 @@ function build(root, app, ui, sessionId) {
 }
 
 function makeSlide(app, ui, sessionId, it0, i, n, go) {
+  const kids = app.state.user?.audience === "u16";
   const topic = app.graph.byId.get(it0.topicId); const color = CATEGORIES[topic.category].color;
   const rel = relationsOf(app.graph, topic.id);
   const learned = (id) => app.progress().has(id);
@@ -105,7 +106,7 @@ function makeSlide(app, ui, sessionId, it0, i, n, go) {
       it.connection && h(".link", { onclick: () => it.connection.topicId && it.connection.topicId !== topic.id && ui.openTopic(it.connection.topicId) }, "↳ ", it.connection.text),
       level <= 1 ? [plain, insight] : [insight, plain],
       h("section", h("h4", "Key facts"), h("ol.facts", it.keyFacts.map((f) => h("li", h("span", glossify(f, seen)))))),
-      vid && h("section.learn", h("h4", "Optional: watch more"), videoCard({ url: it.videoUrl, title: it.videoTitle || topic.title, meta: it.videoMeta })),
+      vid && !kids && h("section.learn", h("h4", "Optional: watch more"), videoCard({ url: it.videoUrl, title: it.videoTitle || topic.title, meta: it.videoMeta })),
       h("section", h("h4", "Why it matters"), h("p.body", glossify(it.whyItMatters, seen))),
       h("section.habit", h("h4", "Atomic habit"), h("p.body", it.atomicHabit)),
       fits.length ? h("details.more", h("summary", "Connections"), fits) : null);

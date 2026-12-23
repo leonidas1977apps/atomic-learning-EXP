@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomic EXP · Style guide v0.1 (mixed themes)</title>
+<style>
+  * { box-sizing:border-box; }
+  :root { --pink:#ff5fa2; --aqua:#3df0d2; --sun:#ffe14d; --violet:#8b6cff; }
+  .app { --stage:var(--card); }
+  .app[data-mode="light"] { --bg:#f6ecdc; --card:#fffaf0; --ink:#3a2a1f; --muted:#7a6652; --line:#e6d6bb; --accent:#d9623b; --accent-ink:#fff; --ok:#5d9b6a; --gold:#e3a72f; --stage:#f1dfc0; --shadow:#d9c19a; --c1:#5d9b6a; --c2:#d9623b; --c3:#b98a5e; --c4:#f2b6a0; --c5:#a99f94; --c6:#e3a72f; --mane:#a8431f; --bel:#fff3dc; --a:#e3a72f; --dk:#3a2a1f; --ra:14px; }
+  .app[data-mode="dark"]  { --bg:#0e1630; --card:#17234a; --ink:#eaf0ff; --muted:#9fb0e0; --line:#2a3a6e; --accent:#ffd23f; --accent-ink:#1b1f3a; --ok:#35e0a1; --gold:#ffd23f; --stage:#122052; --shadow:#0a1033; --c1:#7aa2ff; --c2:#ff8a5c; --c3:#35e0a1; --c4:#ff9ecb; --c5:#9db4e8; --c6:#ffcf6b; --mane:#e07a3a; --bel:#e8eeff; --a:#ffd23f; --dk:#0e1630; --ra:14px; }
+  .app[data-mode="kids"]  { --bg:#dff3ff; --card:#ffffff; --ink:#173b59; --muted:#4d6f8a; --line:#bfe0f5; --accent:#ff7a3d; --accent-ink:#fff; --ok:#3fbf6f; --gold:#ffd23f; --stage:#bfe6ff; --shadow:#8cc7ec; --c1:#3fbf6f; --c2:#ff7a3d; --c3:#7aa2ff; --c4:#ff9ecb; --c5:#9ccbe8; --c6:#ffc247; --mane:#e8742a; --bel:#fff0e4; --a:#ffd23f; --dk:#173b59; --ra:20px; }
+  body { margin:0; background:#0b0c0f; font-family:-apple-system, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif; }
+  .bar { position:sticky; top:0; z-index:5; background:#0b0c0fee; backdrop-filter:blur(8px); padding:10px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; color:#ececf0; border-bottom:1px solid #23252c; }
+  .bar b { margin-right:auto; font-size:14px; }
+  .bar button { font:inherit; font-size:13px; font-weight:700; padding:8px 14px; border-radius:99px; border:1.5px solid #3a3d47; background:none; color:#ececf0; cursor:pointer; }
+  .bar button[aria-pressed="true"] { background:#ececf0; color:#0b0c0f; border-color:#ececf0; }
+  .app { background:var(--bg); color:var(--ink); min-height:100vh; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 20px 70px; display:grid; gap:34px; }
+  h1 { margin:0 0 4px; font-size:28px; } h2 { margin:0 0 10px; font-size:19px; } p { margin:0 0 10px; }
+  .lead { color:var(--muted); max-width:62ch; }
+  .sec > .note { color:var(--muted); font-size:14px; margin-bottom:12px; max-width:64ch; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--ra); padding:16px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:600px) { .grid4 { grid-template-columns:repeat(2,1fr); } .grid2 { grid-template-columns:1fr; } }
+  .tok { border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--card); }
+  .tok i { display:block; height:46px; } .tok span { display:block; padding:6px 8px; font-size:11px; line-height:1.3; }
+  .tok b { display:block; font-size:12px; } .tok code { color:var(--muted); font-size:10px; }
+  .type > div { padding:8px 0; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .type > div:first-child { border-top:0; } .type small { color:var(--muted); font-size:11px; white-space:nowrap; }
+  .stage { background:var(--stage); border-radius:var(--ra); padding:14px 6px 6px; }
+  .crew { display:grid; grid-template-columns:repeat(5,1fr); } @media (max-width:560px) { .crew { grid-template-columns:repeat(3,1fr); row-gap:10px; } }
+  .m { text-align:center; font-size:12px; } .m b { display:block; font-size:13px; }
+  .m svg { width:100%; max-width:110px; display:block; margin:0 auto; filter:drop-shadow(0 5px 0 var(--shadow)); }
+  .btn { border:0; font:inherit; font-weight:800; padding:13px; border-radius:var(--ra); background:var(--accent); color:var(--accent-ink); width:100%; cursor:pointer; }
+  .btn.ghost { background:none; color:var(--ink); border:1.5px solid var(--line); }
+  .rate { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .rate button { font:inherit; font-weight:700; padding:12px 4px; border-radius:var(--ra); border:1.5px solid var(--line); background:var(--card); color:var(--ink); }
+  .bubble-row { display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; } .bubble-row svg { width:70px; flex:none; }
+  .bubble { background:var(--ink); color:var(--bg); border-radius:16px 16px 16px 4px; padding:10px 12px; font-weight:700; font-size:14px; }
+  .bubble small { display:block; opacity:.7; font-weight:500; }
+  .trophies { display:flex; gap:8px; margin:12px 0; } .trophies i { flex:1; height:6px; border-radius:6px; background:var(--line); } .trophies i.on { background:var(--ok); }
+  .chip { display:inline-block; font-size:12px; font-weight:700; padding:4px 11px; border-radius:99px; background:color-mix(in srgb,var(--accent) 14%,var(--card)); border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line)); margin:2px 4px 2px 0; }
+  .tiers { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:640px){ .tiers { grid-template-columns:1fr; } }
+  .tier .win { position:relative; height:190px; border-radius:var(--ra); background:var(--stage); overflow:hidden; display:grid; place-items:center; margin-bottom:8px; }
+  .tier .win .hero { width:88px; transform-origin:50% 100%; margin-top:44px; }
+  .tier .win .star { position:absolute; top:10px; left:50%; width:24px; margin-left:-12px; opacity:0; }
+  .spark { position:absolute; left:50%; top:22px; width:12px; height:12px; margin:-6px 0 0 -6px; opacity:0; color:#fff; stroke:var(--gold); stroke-width:1.4px; paint-order:stroke; filter:drop-shadow(0 0 3px var(--gold)); pointer-events:none; }
+  .win.go .star { animation:starpop 1.1s ease-out forwards, shine 1s .75s ease-in-out; }
+  .win.go .spark { animation:twinkle .8s var(--sd,.7s) ease-out; }
+  .tier .win .msg { position:absolute; bottom:10px; left:0; right:0; text-align:center; font-weight:800; opacity:0; }
+  .tier .big { position:absolute; top:14px; left:0; right:0; text-align:center; font-size:46px; font-weight:900; opacity:0; color:var(--pink); text-shadow:0 3px 0 var(--ink); }
+  .ring { position:absolute; left:50%; top:60%; width:20px; height:20px; margin:-10px; border-radius:50%; border:3px solid var(--aqua); opacity:0; }
+  .conf { position:absolute; left:50%; top:62%; width:9px; height:9px; border-radius:3px; opacity:0; }
+  .win.go .hero { animation:hop .9s cubic-bezier(.3,1.6,.5,1); }
+  .win.go .msg { animation:msgin .5s .35s ease-out forwards; } .win.go .conf { animation:fly 1.2s ease-out forwards; }
+  .win.go .big { animation:bignum .9s .1s cubic-bezier(.3,1.6,.5,1) forwards; } .win.go .ring { animation:ring 1s ease-out forwards; }
+  @keyframes hop { 0%{transform:translateY(0) scale(1,1)} 18%{transform:translateY(5px) scale(1.1,.88)} 45%{transform:translateY(-34px) scale(.94,1.08)} 70%{transform:translateY(0) scale(1.08,.92)} 100%{transform:none} }
+  @keyframes starpop { 0%{opacity:0; transform:scale(.2) rotate(-40deg)} 40%{opacity:1; transform:scale(1.25) rotate(8deg)} 100%{opacity:1; transform:none} }
+  @keyframes shine { 0%,100%{filter:brightness(1)} 45%{filter:brightness(1.55) saturate(1.2)} }
+  @keyframes twinkle { 0%{opacity:0; transform:translate(var(--sx),var(--sy)) scale(0) rotate(0)} 40%{opacity:1; transform:translate(var(--sx),var(--sy)) scale(1.25) rotate(45deg)} 100%{opacity:0; transform:translate(var(--sx),var(--sy)) scale(0) rotate(90deg)} }
+  @keyframes msgin { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+  @keyframes fly { 0%{opacity:1; transform:translate(0,0) rotate(0)} 100%{opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6)} }
+  @keyframes bignum { 0%{opacity:0; transform:scale(.3)} 60%{opacity:1; transform:scale(1.25)} 100%{opacity:1; transform:scale(1)} }
+  @keyframes ring { 0%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(9)} }
+  .replay { font:inherit; font-size:12px; font-weight:700; border:1.5px solid var(--line); background:none; color:var(--ink); padding:7px 12px; border-radius:99px; cursor:pointer; }
+  ul.rules { margin:0; padding-left:18px; } ul.rules li { margin:5px 0; }
+  .dd { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:600px){ .dd { grid-template-columns:1fr; } }
+  .yes b { color:var(--ok); } .no b { color:var(--accent); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- DAX the dino -->
+    <symbol id="dino" viewBox="0 0 120 120">
+      <path d="M22 80 Q2 84 6 62 Q22 70 36 68 Z" fill="var(--body)"/>
+      <rect x="42" y="88" width="13" height="18" rx="6.5" fill="var(--body)"/>
+      <rect x="70" y="88" width="13" height="18" rx="6.5" fill="var(--body)"/>
+      <polygon points="38,52 45,32 54,50" fill="var(--accent)"/>
+      <polygon points="52,48 61,26 70,48" fill="var(--accent)"/>
+      <polygon points="66,50 75,32 82,54" fill="var(--accent)"/>
+      <ellipse cx="60" cy="72" rx="34" ry="26" fill="var(--body)"/>
+      <ellipse cx="62" cy="83" rx="22" ry="13" fill="var(--belly)"/>
+      <circle cx="46" cy="64" r="4" fill="var(--accent)" opacity=".55"/>
+      <circle cx="58" cy="58" r="3" fill="var(--accent)" opacity=".55"/>
+      <circle cx="88" cy="50" r="20" fill="var(--body)"/>
+      <circle cx="95" cy="46" r="5.5" fill="#fff"/><circle cx="96.5" cy="46" r="2.8" fill="var(--dark)"/>
+      <circle cx="97.5" cy="45" r="1" fill="#fff"/>
+      <path d="M90 58 Q98 64 105 57" stroke="var(--dark)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="83" cy="58" r="4" fill="var(--accent)" opacity=".35"/>
+    </symbol>
+    <!-- FENN the fox -->
+    <symbol id="fox" viewBox="0 0 120 120">
+      <path d="M92 96 Q124 90 114 58 Q102 76 86 84 Z" fill="var(--accent)"/>
+      <path d="M114 58 Q112 70 106 74 Q112 82 118 70 Z" fill="var(--belly)"/>
+      <ellipse cx="58" cy="90" rx="27" ry="22" fill="var(--body)"/>
+      <ellipse cx="58" cy="96" rx="14" ry="14" fill="var(--belly)"/>
+      <polygon points="28,44 34,10 58,30" fill="var(--body)"/>
+      <polygon points="92,44 86,10 62,30" fill="var(--body)"/>
+      <polygon points="35,36 37,20 48,30" fill="var(--dark)" opacity=".75"/>
+      <polygon points="85,36 83,20 72,30" fill="var(--dark)" opacity=".75"/>
+      <ellipse cx="60" cy="54" rx="33" ry="27" fill="var(--body)"/>
+      <path d="M27 60 Q44 80 60 72 Q76 80 93 60 Q76 56 60 62 Q44 56 27 60 Z" fill="var(--belly)"/>
+      <circle cx="46" cy="51" r="5" fill="var(--dark)"/><circle cx="74" cy="51" r="5" fill="var(--dark)"/>
+      <circle cx="47.5" cy="49.5" r="1.7" fill="#fff"/><circle cx="75.5" cy="49.5" r="1.7" fill="#fff"/>
+      <ellipse cx="60" cy="66" rx="4.5" ry="3.4" fill="var(--dark)"/>
+      <path d="M54 72 Q60 77 66 72" stroke="var(--dark)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- OLU the owl -->
+    <symbol id="owl" viewBox="0 0 120 120">
+      <rect x="44" y="104" width="10" height="9" rx="4" fill="var(--accent)"/><rect x="66" y="104" width="10" height="9" rx="4" fill="var(--accent)"/>
+      <polygon points="30,40 26,12 52,30" fill="var(--body)"/>
+      <polygon points="90,40 94,12 68,30" fill="var(--body)"/>
+      <ellipse cx="60" cy="68" rx="35" ry="40" fill="var(--body)"/>
+      <ellipse cx="60" cy="80" rx="22" ry="27" fill="var(--belly)"/>
+      <path d="M48 76 q4 4 8 0 M64 76 q4 4 8 0 M52 90 q4 4 8 0 M60 90 q4 4 8 0" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+      <ellipse cx="26" cy="72" rx="9" ry="23" fill="var(--accent)" transform="rotate(8 26 72)"/>
+      <ellipse cx="94" cy="72" rx="9" ry="23" fill="var(--accent)" transform="rotate(-8 94 72)"/>
+      <circle cx="46" cy="48" r="15" fill="var(--belly)"/><circle cx="74" cy="48" r="15" fill="var(--belly)"/>
+      <circle cx="46" cy="49" r="7.5" fill="var(--dark)"/><circle cx="74" cy="49" r="7.5" fill="var(--dark)"/>
+      <circle cx="49" cy="46" r="2.4" fill="#fff"/><circle cx="77" cy="46" r="2.4" fill="#fff"/>
+      <polygon points="54,58 66,58 60,70" fill="var(--accent)"/>
+    </symbol>
+    <!-- TEMBO the elephant -->
+    <symbol id="ele" viewBox="0 0 120 120">
+      <rect x="38" y="92" width="17" height="19" rx="8" fill="var(--body)"/>
+      <rect x="66" y="92" width="17" height="19" rx="8" fill="var(--body)"/>
+      <path d="M92 84 Q106 88 104 100 Q96 96 90 92 Z" fill="var(--body)"/>
+      <ellipse cx="60" cy="80" rx="35" ry="26" fill="var(--body)"/>
+      <ellipse cx="60" cy="90" rx="20" ry="12" fill="var(--belly)" opacity=".75"/>
+      <circle cx="24" cy="50" r="22" fill="var(--body)"/><circle cx="96" cy="50" r="22" fill="var(--body)"/>
+      <circle cx="26" cy="52" r="13" fill="var(--accent)" opacity=".6"/><circle cx="94" cy="52" r="13" fill="var(--accent)" opacity=".6"/>
+      <circle cx="60" cy="50" r="28" fill="var(--body)"/>
+      <path d="M50 62 Q47 90 64 97 Q75 100 75 91 Q67 89 67 79 Q69 68 70 62 Z" fill="var(--body)"/>
+      <path d="M52 76 q8 3 14 0 M53 84 q8 3 13 0" stroke="var(--dark)" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".35"/>
+      <circle cx="49" cy="45" r="4.8" fill="var(--dark)"/><circle cx="71" cy="45" r="4.8" fill="var(--dark)"/>
+      <circle cx="50.4" cy="43.6" r="1.7" fill="#fff"/><circle cx="72.4" cy="43.6" r="1.7" fill="#fff"/>
+      <circle cx="42" cy="58" r="5" fill="var(--accent)" opacity=".4"/><circle cx="78" cy="58" r="5" fill="var(--accent)" opacity=".4"/>
+    </symbol>
+    <!-- RORY the lion -->
+    <symbol id="lion" viewBox="0 0 120 120">
+      <path d="M90 100 Q118 98 112 70" stroke="var(--body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="112" cy="68" r="7" fill="var(--accent)"/>
+      <rect x="40" y="100" width="14" height="12" rx="6" fill="var(--body)"/><rect x="66" y="100" width="14" height="12" rx="6" fill="var(--body)"/>
+      <ellipse cx="60" cy="90" rx="26" ry="22" fill="var(--body)"/>
+      <ellipse cx="60" cy="97" rx="14" ry="12" fill="var(--belly)"/>
+      <g fill="var(--accent)"><circle cx="60" cy="52" r="38"/>
+        <circle cx="26" cy="46" r="12"/><circle cx="94" cy="46" r="12"/><circle cx="30" cy="72" r="12"/><circle cx="90" cy="72" r="12"/>
+        <circle cx="38" cy="22" r="12"/><circle cx="82" cy="22" r="12"/><circle cx="60" cy="14" r="12"/></g>
+      <circle cx="35" cy="30" r="9" fill="var(--body)"/><circle cx="85" cy="30" r="9" fill="var(--body)"/>
+      <circle cx="35" cy="30" r="4" fill="var(--belly)"/><circle cx="85" cy="30" r="4" fill="var(--belly)"/>
+      <circle cx="60" cy="55" r="27" fill="var(--body)"/>
+      <ellipse cx="60" cy="66" rx="15" ry="11" fill="var(--belly)"/>
+      <path d="M54 59 L66 59 L60 67 Z" fill="var(--dark)"/>
+      <path d="M60 67 Q56 73 51 71 M60 67 Q64 73 69 71" stroke="var(--dark)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="48" cy="51" r="4.8" fill="var(--dark)"/><circle cx="72" cy="51" r="4.8" fill="var(--dark)"/>
+      <circle cx="49.4" cy="49.6" r="1.7" fill="#fff"/><circle cx="73.4" cy="49.6" r="1.7" fill="#fff"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 40 40">
+      <polygon points="20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+<div class="bar"><b>Atomic EXP · Style guide v0.1</b>
+  <button data-m="light" aria-pressed="true">Light</button><button data-m="dark" aria-pressed="false">Dark</button><button data-m="kids" aria-pressed="false">Under 16</button></div>
+
+<div class="app" data-mode="light" id="app"><div class="wrap">
+
+<section>
+  <h1>The mixed system</h1>
+  <p class="lead">One family, three modes. <b>Paper Planet</b> is the light theme, <b>Night Orbit</b> is the dark theme, and <b>Sunny Field</b> is the under-16 mode. <b>Neon Lab</b> becomes the shared celebration palette (pink, aqua, sun, violet), used only for streaks and milestones, so wins always feel electric whichever mode you are in. Switch modes in the bar above and everything below updates.</p>
+</section>
+
+<section class="sec"><h2>1 · Colour tokens</h2><p class="note">Every colour is a named token, so one setting flips the whole app. These map straight onto the CSS variables already used in the app.</p>
+  <div class="grid4">
+    <div class="tok"><i style="background:var(--bg)"></i><span><b>--bg</b><code>page</code></span></div>
+    <div class="tok"><i style="background:var(--card)"></i><span><b>--card</b><code>cards, sheets</code></span></div>
+    <div class="tok"><i style="background:var(--ink)"></i><span><b>--ink</b><code>text</code></span></div>
+    <div class="tok"><i style="background:var(--muted)"></i><span><b>--muted</b><code>secondary text</code></span></div>
+    <div class="tok"><i style="background:var(--accent)"></i><span><b>--accent</b><code>main button, links</code></span></div>
+    <div class="tok"><i style="background:var(--ok)"></i><span><b>--ok</b><code>learned, progress</code></span></div>
+    <div class="tok"><i style="background:var(--gold)"></i><span><b>--gold</b><code>trophies</code></span></div>
+    <div class="tok"><i style="background:var(--line)"></i><span><b>--line</b><code>borders</code></span></div>
+  </div>
+  <p class="note" style="margin-top:12px">Celebration palette (all modes):</p>
+  <div class="grid4">
+    <div class="tok"><i style="background:var(--pink)"></i><span><b>--pink</b><code>#ff5fa2</code></span></div>
+    <div class="tok"><i style="background:var(--aqua)"></i><span><b>--aqua</b><code>#3df0d2</code></span></div>
+    <div class="tok"><i style="background:var(--sun)"></i><span><b>--sun</b><code>#ffe14d</code></span></div>
+    <div class="tok"><i style="background:var(--violet)"></i><span><b>--violet</b><code>#8b6cff</code></span></div>
+  </div>
+</section>
+
+<section class="sec"><h2>2 · Type and shape</h2><p class="note">Rounded system font (SF Pro Rounded on Apple devices, falling back to the platform font), heavy weights for headings, generous line height. Corners are big and friendly: 14px for adults, 20px in under-16 mode.</p>
+  <div class="card type">
+    <div><span style="font-size:28px;font-weight:900">Bite headline</span><small>28 / 900 · titles</small></div>
+    <div><span style="font-size:20px;font-weight:800">Section heading</span><small>20 / 800</small></div>
+    <div><span style="font-size:16px;font-weight:500">Body text sits at sixteen pixels so a bite is easy to read in one go.</span><small>16 / 500 · body</small></div>
+    <div><span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Label · kicker</span><small>12 / 700 · caps</small></div>
+  </div>
+</section>
+
+<section class="sec"><h2>3 · Mascots</h2><p class="note">Five original characters. Rules: flat colour with no outlines, a hard drop shadow one tone darker than the ground, oversized round eyes with a single highlight, belly patch in the lightest tone, and one accent colour for plates, ears, mane and tail tuft. Body colours come from the mode palette.</p>
+  <div class="stage"><div class="crew">
+    <div class="m"><svg viewBox="0 0 120 120" style="--body:var(--c1);--belly:var(--bel);--accent:var(--a);--dark:var(--dk)"><use href="#dino"/></svg><b>Dax</b>curious</div>
+    <div class="m"><svg viewBox="0 0 120 120" style="--body:var(--c2);--belly:var(--bel);--accent:var(--a);--dark:var(--dk)"><use href="#fox"/></svg><b>Fenn</b>cheeky</div>
+    <div class="m"><svg viewBox="0 0 120 120" style="--body:var(--c3);--belly:var(--bel);--accent:var(--a);--dark:var(--dk)"><use href="#owl"/></svg><b>Olu</b>wise</div>
+    <div class="m"><svg viewBox="0 0 120 120" style="--body:var(--c5);--belly:var(--bel);--accent:var(--c4);--dark:var(--dk)"><use href="#ele"/></svg><b>Tembo</b>calm</div>
+    <div class="m"><svg viewBox="0 0 120 120" style="--body:var(--c6);--belly:var(--bel);--accent:var(--mane);--dark:var(--dk)"><use href="#lion"/></svg><b>Rory</b>brave</div>
+  </div></div>
+</section>
+
+<section class="sec"><h2>4 · In the app</h2><p class="note">The chosen mascot speaks one line per bite (a key fact, a nudge or a cheer) and never blocks reading. Buttons keep the one-tap flow. The three ratings stay neutral.</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="chip">Science</span><span class="chip">Bite 2 of 3</span>
+      <div class="bubble-row" style="margin-top:10px"><svg viewBox="0 0 120 120" style="--body:var(--c1);--belly:var(--bel);--accent:var(--a);--dark:var(--dk)"><use href="#dino"/></svg><div class="bubble">Plates help a stegosaurus cool down.<small>Fact 2 of 3</small></div></div>
+      <div class="trophies"><i class="on"></i><i class="on"></i><i></i></div>
+      <button class="btn">Mark as learned</button>
+    </div>
+    <div class="card"><p style="font-weight:800;margin-bottom:2px">How well do you know it?</p><p class="lead" style="font-size:13px">All three are equal. Nothing is pre-selected.</p>
+      <div class="rate"><button>Shaky</button><button>Got it</button><button>Solid</button></div>
+      <button class="btn ghost" style="margin-top:12px">← Back</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec"><h2>5 · Celebration tiers</h2><p class="note">Three sizes of reward so the big moments stay special. Tap a card (or its button) to replay.</p>
+  <div class="tiers">
+    <div class="tier"><div class="win" data-tier="bite"><svg class="hero" viewBox="0 0 120 120" style="--body:var(--c1);--belly:var(--bel);--accent:var(--a);--dark:var(--dk)"><use href="#dino"/></svg><svg class="star" viewBox="0 0 40 40" style="--accent:var(--gold);--ink:var(--dk)"><use href="#star"/></svg><div class="msg">Bite learned!</div></div><b>Bite</b> · hop and a star <br><button class="replay">▶ Replay</button></div>
+    <div class="tier"><div class="win" data-tier="session"><svg class="hero" viewBox="0 0 120 120" style="--body:var(--c2);--belly:var(--bel);--accent:var(--a);--dark:var(--dk)"><use href="#fox"/></svg><svg class="star" viewBox="0 0 40 40" style="--accent:var(--gold);--ink:var(--dk)"><use href="#star"/></svg><div class="msg">Session complete!</div></div><b>Session</b> · hop, star and confetti <br><button class="replay">▶ Replay</button></div>
+    <div class="tier"><div class="win" data-tier="streak"><div class="big">7 🔥</div><svg class="hero" viewBox="0 0 120 120" style="--body:var(--violet);--belly:#e4dcff;--accent:var(--aqua);--dark:#1a0f2e"><use href="#owl"/></svg><div class="msg">7 days in a row!</div></div><b>Streak or milestone</b> · neon burst <br><button class="replay">▶ Replay</button></div>
+  </div>
+</section>
+
+<section class="sec"><h2>6 · Do and don't</h2>
+  <div class="dd">
+    <div class="card yes"><b>Do</b><ul class="rules"><li>Keep mascots to simple shapes and flat colour.</li><li>Use the celebration palette only for streaks and milestones.</li><li>Let motion be quick (under 1.2 seconds) and skippable.</li><li>Respect reduced-motion settings: show a still star instead.</li></ul></div>
+    <div class="card no"><b>Don't</b><ul class="rules"><li>Copy another studio's characters, layouts or lettering.</li><li>Put text inside images.</li><li>Use shame or loss messaging for missed days.</li><li>Pre-select any answer or rating.</li></ul></div>
+  </div>
+</section>
+
+</div></div>
+<script>
+  const app = document.getElementById("app");
+  const PAL = { bite:["var(--accent)","var(--ok)","var(--gold)"], session:["var(--accent)","var(--ok)","var(--gold)","var(--c3)","var(--c4)"], streak:["var(--pink)","var(--aqua)","var(--sun)","var(--violet)"] };
+  document.querySelectorAll(".win").forEach((win) => {
+    const tier = win.dataset.tier, n = tier === "bite" ? 0 : tier === "session" ? 18 : 28;
+    for (let i = 0; i < n; i++) { const c = document.createElement("span"); c.className = "conf"; const a = (i / n) * Math.PI * 2, d = 70 + (i % 3) * 26;
+      c.style.cssText = `background:${PAL[tier][i % PAL[tier].length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 18}px;--rot:${i * 47}deg;animation-delay:${(i % 4) * 30}ms`; win.append(c); }
+    if (tier === "streak") for (let k = 0; k < 2; k++) { const r = document.createElement("span"); r.className = "ring"; r.style.animationDelay = k * 180 + "ms"; win.append(r); }
+    if (win.querySelector(".star")) [[-17,-3,.7],[16,-9,.82],[3,15,.94]].forEach(([x,y,d]) => { const sp = document.createElementNS("http://www.w3.org/2000/svg","svg"); sp.setAttribute("viewBox","0 0 20 20"); sp.setAttribute("class","spark"); sp.style.cssText = `--sx:${x}px;--sy:${y}px;--sd:${d}s`; sp.innerHTML = '<use href="#spark"/>'; win.append(sp); });
+    const play = () => { win.classList.remove("go"); void win.offsetWidth; win.classList.add("go"); };
+    win.parentElement.querySelector(".replay").addEventListener("click", play); win.addEventListener("click", play); setTimeout(play, 700);
+  });
+  document.querySelectorAll(".bar button").forEach((b) => b.addEventListener("click", () => {
+    app.dataset.mode = b.dataset.m; document.querySelectorAll(".bar button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".win").forEach((w) => w.classList.add("go"));
+</script>
+</body>
+</html>

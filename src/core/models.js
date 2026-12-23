@@ -77,13 +77,14 @@ export function readingSeconds(lesson) {
 }
 
 /** level: { overall:1|2|3, name, categories:{cat:1|2|3}, assessed } from core/placement.js (null = beginner everywhere). */
-export function createUser(name = "Learner", categories = [], level = null) {
+export function createUser(name = "Learner", categories = [], level = null, audience = "adult") {
   const interestWeights = {};
   for (const c of Object.keys(CATEGORIES)) interestWeights[c] = categories.length ? (categories.includes(c) ? 1 : 0.35) : 0.6;
   return {
     id: uid("user"), name,
     preferences: { categories: [...categories], sessionSize: 3 },
     interestWeights, preferredCategories: [...categories],
+    audience: audience === "u16" ? "u16" : "adult",   // coarse age range only (under 16 / 16 or over); no birthdate is ever stored
     learningStreak: 0, lastSessionDate: null,
     level: level || { overall: 1, name: "Beginner", assessed: false, categories: Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, 1])) },
   };
