@@ -2,11 +2,13 @@
 // A bite unlocks only when the previous one is marked learned. The slide animation is CSS (300ms cubic ease-in-out).
 import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
+import { startTour } from "./tour.js";
 import { catBadge, quickRate, ytId, videoCard, precacheThumbs } from "./components.js";
 import { glossify } from "./gloss.js";
 import { CATEGORIES } from "../core/models.js";
 import { relationsOf } from "../core/graph.js";
 
+let tourQueued = false;
 let loading = null;   // in-flight ensureSession promise
 let view = null;      // { sessionId, el, refresh } kept so store updates never rebuild (and never cancel) the animation
 let idx = 0, idxFor = null;
@@ -22,6 +24,7 @@ export function renderToday(root, app, ui) {
   }
   if (view && view.sessionId === session.id && root.contains(view.el)) return view.refresh();
   view = build(root, app, ui, session.id);
+  if (!s.user.toured && !tourQueued) { tourQueued = true; setTimeout(() => { tourQueued = false; if (!app.state.user?.toured && document.querySelector(".slide.bite")) startTour(app, () => app.setToured()); }, 900); }   // first run only
 }
 
 function build(root, app, ui, sessionId) {
@@ -37,11 +40,23 @@ function build(root, app, ui, sessionId) {
   const finish = h(".slide.finish-slide", { "data-i": n });
   track.append(...slides.map((s) => s.el), finish);
 
+  // Collapsing header: once you scroll into a bite the date, streak and help shrink away and the progress row slims down,
+  // so the lesson gets the screen. It opens again when you are back at the top (or tap the slim header).
+  let compact = false;
+  const setCompact = (on) => { if (compact === on) return; compact = on; document.body.classList.toggle("hdr-compact", on); };
+  const onScroll = (sc) => { const range = sc.scrollHeight - sc.clientHeight, y = sc.scrollTop;
+    if (!compact && y > 48 && range > 260) setCompact(true); else if (compact && y < 8) setCompact(false); };
+  setCompact(false);
+  [...slides.map((s) => s.scroll), finish].forEach((sc) => sc.addEventListener("scroll", () => onScroll(sc), { passive: true }));
+  let lastIdx = idx;
   function go(i) {
     if (i > unlocked()) return;                       // progressive disclosure: locked until previous bite is learned
     idx = i; paint(); (i === n ? finish : slides[i].scroll).scrollTo?.(0, 0);
   }
   function paint() {
+    if (idx !== lastIdx) { lastIdx = idx; setCompact(false); }
+    document.body.classList.toggle("on-finish", idx === n);   // finish page goes full-screen: no header, no tab bar
+    if (idx !== n) document.body.classList.remove("nav-open");
     track.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;   // GPU-composited: only transform + opacity animate
     [...slides.map((s) => s.el), finish].forEach((el, i) => { el.inert = i !== idx; el.setAttribute("aria-hidden", i !== idx); });
     const u = unlocked(); const session = cur();
@@ -77,7 +92,7 @@ function build(root, app, ui, sessionId) {
 
   const session = cur();
   const titleEl = h("h1", session.theme);
-  const el = h(".today",
+  const el = h(".today", { onclick: (e) => { if (compact && e.target.closest(".hero") && !e.target.closest("button")) (idx === n ? finish : slides[idx].scroll).scrollTo?.({ top: 0, behavior: "smooth" }); } },
     h("header.hero", h(".kickrow", h(".kicker", new Date(app.today() + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })), meta),
       titleEl, steps, h(".steps-help", h("button.help-btn", { type: "button", "aria-expanded": "false", onclick: (e) => { const p = e.currentTarget.nextSibling; const open = p.hidden; p.hidden = !open; e.currentTarget.setAttribute("aria-expanded", String(open)); } }, h("span.q", "?"), "What do these stars mean?"),
         h(".help-panel", { hidden: true }, h("p", "Each star is one bite in today's session."), h("ul", h("li", h("b", "Gold"), " – you've learned it."), h("li", h("b", "Silver"), " – it's your next one. Tap Mark as learned when you're done."), h("li", h("b", "Faded"), " – locked until you finish the one before.")), h("p", "Finish all three to complete today and keep your streak going.")))),
@@ -148,5 +163,5 @@ function finishPage(app, ui) {
     next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
     h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"),
-    h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, "Continue learning"));
+    h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, "Still hungry for more?"));
 }

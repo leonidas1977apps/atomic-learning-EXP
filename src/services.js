@@ -127,6 +127,7 @@ export function createApp(store, topics) {
     },
     advanceDay() { store.update((s) => { s.settings.dayOffset = (s.settings.dayOffset || 0) + 1; }); },
     reset() { store.reset(); app.loadPack("adult"); try { localStorage.removeItem("atomic-learning-exp:audience"); } catch { /* ignore */ } },
+    setToured() { store.update((s) => { if (s.user) s.user.toured = true; }); },
     setMascot(id) { store.update((s) => { if (s.user) s.user.mascot = id; }); },
   };
   return app;

@@ -4,20 +4,21 @@ import { CATEGORIES } from "../core/models.js";
 import { setAudience, previewAudience, applyTheme } from "./theme.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
 import { activePack } from "../core/pack.js";
+import { storyStep } from "./story.js";
 import { startPlacement, currentQuestion, answer, isDone, buildLevel, defaultLevel, LEVEL_NAMES } from "../core/placement.js";
 
 const STEPS = ["welcome", "audience", "profile", "mascot", "quiz", "result"];
-const flow = { step: "welcome", audience: null, agreed: false, mascot: null, name: "", picked: new Set(), placement: null, level: null, intro: true };
+const flow = { step: "story", audience: null, agreed: false, mascot: null, name: "", picked: new Set(), placement: null, level: null, intro: true };
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
 /** Back to a blank first-run flow (used by the header Reset button). */
-export function resetOnboarding() { Object.assign(flow, { step: "welcome", audience: null, agreed: false, mascot: null, name: "", picked: new Set(), placement: null, level: null, intro: true }); }
+export function resetOnboarding() { Object.assign(flow, { step: "story", audience: null, agreed: false, mascot: null, name: "", picked: new Set(), placement: null, level: null, intro: true }); }
 
 export function renderOnboarding(root, app) {
   const go = (step) => { flow.step = step; draw(); root.scrollTo?.(0, 0); };
   const draw = () => {
-    const dots = h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
-    const body = { welcome, audience, profile, mascot, quiz, result }[flow.step](go, app, draw);
+    const dots = flow.step === "story" ? null : h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
+    const body = { story: storyStep, welcome, audience, profile, mascot, quiz, result }[flow.step](go, app, draw);
     mount(root, h(".onb", dots, body));
   };
   draw();
@@ -32,7 +33,7 @@ function welcome(go) {
       h("li", h("b", "Up to 3 topics a day"), h("span", "Each one takes under a minute to read.")),
       h("li", h("b", "Built on what you know"), h("span", "Every lesson connects to something you've already learned.")),
       h("li", h("b", "A map that grows"), h("span", "Watch your knowledge branch out over time."))),
-    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 7b")));
+    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 8.2")));
 }
 
 function audience(go, app) {

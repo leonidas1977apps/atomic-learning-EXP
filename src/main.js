@@ -54,6 +54,8 @@ document.getElementById("reset").addEventListener("click", () => {
       } }, "Yes, reset"),
       h("button.btn", { type: "button", style: { flex: "1" }, onclick: closeSheet }, "No"))));
 });
+const handle = document.getElementById("nav-handle");
+handle.addEventListener("click", () => { const open = document.body.classList.toggle("nav-open"); handle.setAttribute("aria-expanded", String(open)); handle.setAttribute("aria-label", open ? "Hide menu" : "Show menu"); });
 document.getElementById("gear").addEventListener("click", () => openSettings(app));
 app.store.subscribe(() => {
   const open = document.getElementById("sheet").classList.contains("open");
