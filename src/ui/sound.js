@@ -12,7 +12,7 @@ const BARS = [
   { m: "C5 - G4 - E5 - C5 G4", b: ["C3", "C3", "G2", "G2"] },                // 2 bouncy: cutting into bites
   { m: "F4 A4 C5 - A4 C5 F5 -", b: ["F2", "C3", "F2", "C3"] },               // 3 steady: three minutes a day
   { m: "G4 B4 D5 G5 D5 B4 G4 -", b: ["G2", "D3", "G2", "D3"] },              // 4 flowing: everything connects
-  { m: "G4 C5 E5 G5 C6 - E6 -", b: ["C3", "G2", "C3", "C3"] },                 // 5 rewards: a little fanfare
+  { m: "G4 C5 E5 G5 G5 E5 C5 -", b: ["C3", "C3", "G2", "G2"] },              // 5 rewards: three medals climb (beats 2-4), three trophies answer (beats 5-7), on the same eighth-note grid as the pictures
   { m: "C5 E5 G5 C6 - - - -", b: ["C3", "-", "C3", "-"] },                   // 6 arrival: ta-da
 ];
 // small chimes timed to what happens on screen: [seconds into the bar, note]
@@ -21,7 +21,7 @@ const SFX = [
   [[1.15, "C6"], [1.4, "E6"], [1.65, "G6"]],
   [[0.6, "C6"], [1.15, "E6"], [1.7, "G6"]],
   [[0.3, "E6"], [0.6, "C6"], [0.9, "G6"], [1.2, "E6"], [1.4, "C6"]],
-  [[0.3, "C6"], [0.5, "E6"], [0.7, "G6"], [0.95, "E6"], [1.25, "G6"], [1.55, "C6"]],
+  [[0.3, "C6"], [0.6, "E6"], [0.9, "G6"], [1.2, "G6"], [1.5, "E6"], [1.8, "C6"]],
   [[0.9, "E6"], [1.2, "G6"], [1.5, "C6"], [1.8, "E6"]],
 ];
 

@@ -49,9 +49,9 @@ const SCENES = [
     ${buddy("ele", 214, 188, 96, "sc-bob")}${buddy("lion", 6, 196, 86, "sc-bob", .4)}` },
   { title: "Earn rewards as you go.", sub: "Stars, medals and a trophy every 7 days.", art: () => `
     <ellipse cx="160" cy="272" rx="150" ry="12" fill="var(--line)" opacity=".7"/>
-    ${medalStar(64, 22, 46, .3, "#cd8a4b", "#7a4a1d")}${medalStar(138, 8, 56, .5, "#d5d9e2", "#7b8494")}${medalStar(220, 22, 46, .7, "var(--gold)", "var(--dk)")}
-    ${trophy(1, 24, 96, 84, .95)}${trophy(2, 118, 90, 84, 1.25)}${trophy(3, 212, 96, 84, 1.55)}
-    ${spark(110, 84, 18, 1.2)}${spark(206, 78, 20, 1.5)}${spark(292, 100, 16, 1.8)}
+    ${medalStar(64, 22, 46, .3, "#cd8a4b", "#7a4a1d")}${medalStar(138, 8, 56, .6, "#d5d9e2", "#7b8494")}${medalStar(220, 22, 46, .9, "var(--gold)", "var(--dk)")}
+    ${trophy(1, 24, 96, 84, 1.2)}${trophy(2, 118, 90, 84, 1.5)}${trophy(3, 212, 96, 84, 1.8)}
+    ${spark(110, 84, 18, 1.5)}${spark(206, 78, 20, 1.8)}${spark(292, 100, 16, 2.1)}
     ${buddy("fox", 8, 206, 62, "sc-hop", .4)}${buddy("lion", 250, 206, 62, "sc-hop", .7)}` },
   { title: "Ready to start?", sub: "Pick a buddy to learn with.", art: () => `
     <ellipse cx="160" cy="272" rx="150" ry="12" fill="var(--line)" opacity=".7"/>
