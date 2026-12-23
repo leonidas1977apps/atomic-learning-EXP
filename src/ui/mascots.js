@@ -32,6 +32,17 @@ export function star(kind = "silver", size = 24) {
     svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill, stroke, "stroke-width": 2, "stroke-linejoin": "round" }));
 }
 
+/** Star positions inside a 230 x 204 box. */
+export function starLayout(n) {
+  if (n === 1) return [{ x: 13, y: 0, s: 204 }];
+  if (n === 2) return [{ x: 3, y: 92, s: 112 }, { x: 115, y: 92, s: 112 }];
+  if (n === 3) return [{ x: 3, y: 92, s: 112 }, { x: 115, y: 92, s: 112 }, { x: 51, y: 0, s: 128 }];
+  const per = n === 4 ? 2 : 3, s = n === 4 ? 100 : 74, g = 4, rows = [];
+  for (let i = 0; i < n; i += per) rows.push(Math.min(per, n - i));
+  const top = 204 - (rows.length * s + (rows.length - 1) * g), out = [];  // bottom-aligned so the gap to the buddy stays the same
+  rows.forEach((k, r) => { const x0 = (230 - (k * s + (k - 1) * g)) / 2; for (let c = 0; c < k; c++) out.push({ x: x0 + c * (s + g), y: top + r * (s + g), s }); });
+  return out;
+}
 const SPARKS = [[-150, -20, 1.2], [145, -60, 1.35], [-115, 110, 1.5], [132, 100, 1.62], [0, -138, 1.45], [-168, 60, 1.7], [168, 40, 1.8]];
 const BITS = [[-130, 190, 1.15], [-80, 150, 1.3], [-30, 210, 1.22], [30, 160, 1.4], [85, 200, 1.28], [135, 150, 1.5], [-110, 120, 1.6], [115, 110, 1.65]];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,10 +63,14 @@ export function starBurst(wrap) {
 export function celebration(id, { tier = "session", message = "", auto = true, count = null } = {}) {
   ensureSprite();
   const win = h(".cel", { "data-tier": tier });
-  const starEl = svg("svg", { viewBox: "0 0 40 40", class: "cel-star", "aria-hidden": "true" },
-    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: "var(--gold)", stroke: "var(--dk)", "stroke-width": 1.5, "stroke-linejoin": "round" }));
-  if (count != null) { const t = String(count); starEl.append(svg("text", { x: 20, y: t.length > 1 ? 25 : 26, "text-anchor": "middle", "font-size": t.length > 1 ? 13 : 16, "font-weight": 900, "font-family": "inherit", fill: "var(--dk)" }, t)); win.setAttribute("aria-label", `${count} bite${count === 1 ? "" : "s"} learned today`); win.setAttribute("role", "img"); }
-  win.append(mascotSvg(id, "cel-hero"), starEl);
+  // One star per bite completed: 1 = one big star, 2 = a pair, 3 = a pair with a bigger star above (triangle), more = tidy rows.
+  const n = Math.max(1, Math.min(6, count == null ? 1 : count));
+  const group = h(".cel-stars");
+  starLayout(n).forEach(({ x, y, s }, i) => group.append(svg("svg", { viewBox: "0 0 40 40", class: "cel-star", "aria-hidden": "true",
+    style: { left: x + "px", top: y + "px", width: s + "px", height: s + "px", margin: "0", "animation-delay": `${i * 0.14}s, ${1.5 + i * 0.14}s` } },
+    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: "var(--gold)", stroke: "var(--dk)", "stroke-width": 1.5, "stroke-linejoin": "round" }))));
+  if (count != null) { win.setAttribute("aria-label", `${count} bite${count === 1 ? "" : "s"} learned today`); win.setAttribute("role", "img"); }
+  win.append(mascotSvg(id, "cel-hero"), group);
   SPARKS.forEach(([x, y, d]) => win.append(svg("svg", { viewBox: "0 0 20 20", class: "cel-spark", "aria-hidden": "true", style: { "--sx": x + "px", "--sy": y + "px", "--sd": d + "s" } },
     svg("path", { d: "M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z", fill: "currentColor" }))));
   if (tier === "session") BITS.forEach(([x, y, d], i) => win.append(svg("svg", { viewBox: "0 0 40 40", class: "cel-bit", "aria-hidden": "true", style: { "--bx": x + "px", "--by": y + "px", "--bd": d + "s" } },

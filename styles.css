@@ -405,3 +405,7 @@ ul.terms { margin:8px 0 0; padding-left:18px; font-size:14px; color:var(--muted)
 .cel { height:386px; }
 .cel-hero { width:140px; }
 .cel-star text { pointer-events:none; }
+/* EXP build 5.4: one star per bite, grouped */
+.cel-stars { position:absolute; top:0; left:50%; width:230px; height:204px; margin-left:-115px; }
+.cel-stars .cel-star { position:absolute; }
+.cel { margin-top:104px; }
