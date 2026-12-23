@@ -1,6 +1,7 @@
 import { h } from "./dom.js";
 import { openSheet, closeSheet } from "./sheet.js";
 import { CATEGORIES } from "../core/models.js";
+import { LEVEL_NAMES } from "../core/placement.js";
 import { PROVIDERS } from "../ai/providers.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
 import { THEMES, applyTheme, getTheme, setTheme, getAudience, setAudience } from "./theme.js";
@@ -13,14 +14,16 @@ export function openSettings(app) {
   const model = h("input", { placeholder: "Model (blank = default)", value: cfg.model });
   const url = h("input", { placeholder: "Base URL (optional, e.g. proxy or Ollama)", value: cfg.baseUrl });
   const key = h("input", { type: "password", placeholder: "API key (stored in this browser only)", value: cfg.apiKey, autocomplete: "off" });
-  const levelSel = h("select", [["", "Keep my level"], [1, "Beginner"], [2, "Intermediate"], [3, "Advanced"]].map(([v, t]) => h("option", { value: v }, t)));
+  const levelSel = h("select", [["", "Keep my level"], [1, LEVEL_NAMES[1]], [2, LEVEL_NAMES[2]], [3, LEVEL_NAMES[3]]].map(([v, t]) => h("option", { value: v }, t)));
   const size = h("select", [1, 2, 3].map((n) => h("option", { value: n, selected: n === (s.user?.preferences.sessionSize || 3) }, `${n} topic${n > 1 ? "s" : ""} per day`)));
   openSheet(h(".sheet-body.settings",
     h("h2.title", "Settings"),
     s.user && [h("h4", "Your buddy"), h(".mpick", MASCOTS.map((m) => h("button.mp", { type: "button", "aria-pressed": String((s.user.mascot || "owl") === m.id), onclick: (e) => {
       app.setMascot(m.id); e.currentTarget.parentNode.querySelectorAll(".mp").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, mascotSvg(m.id), h("b", m.name), h("small", m.trait))))],
-    h("h4", "Age range"), (() => { const opts = [["u16", "Under 16"], ["adult", "16 or over"]]; const cur = s.user?.audience || getAudience();
-      return h(".optseg.two", { role: "group", "aria-label": "Age range" }, opts.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(cur === v), onclick: () => { if (v === cur) return; setAudience(v, true); app.setAudience(v); setTimeout(() => { close(); location.reload(); }, 550); } }, t))); })(),
+    h("h4", "Age range"), (() => { const note = h("p.muted", { hidden: true }, "Each age range has its own lessons, so switching starts your learning fresh. Your name, buddy and streak record are kept."); const opts = [["u16", "Under 16"], ["adult", "16 or over"]]; const cur = s.user?.audience || getAudience();
+      return [h(".optseg.two", { role: "group", "aria-label": "Age range" }, opts.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(cur === v), onclick: (e) => { if (v === cur) return; const btn = e.currentTarget;
+        if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Tap again to switch"; note.hidden = false; setTimeout(() => { delete btn.dataset.armed; btn.textContent = t; note.hidden = true; }, 4000); return; }
+        setAudience(v, true); app.setAudience(v); setTimeout(() => { close(); location.reload(); }, 550); } }, t))), note]; })(),
     h("h4", "Appearance"), getAudience() === "u16" ? h("p.muted", "Under-16 mode uses the bright Sunny theme.") : (() => { const seg = h(".optseg", { role: "group", "aria-label": "Appearance" }, THEMES.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(getTheme() === v), onclick: () => { setTheme(v); seg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(THEMES[i][0] === v))); } }, t))); return seg; })(),
     s.user && [h("h4", "Your level"), h("p.muted", `Placed as ${s.user.level?.name || "Beginner"}. Adjust if it feels too easy or too hard.`), levelSel,
       h("h4", "Interests"), h(".chips", Object.entries(CATEGORIES).map(([id, c]) => h("button.chip.big", { class: cats.has(id) ? "sel" : "", style: { "--c": c.color },

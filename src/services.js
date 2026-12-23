@@ -9,23 +9,36 @@ import { recordCompletionDay, liveStreak } from "./core/streak.js";
 import { dayStr, addDays, nowISO, seededRng } from "./core/dates.js";
 import { buildPrompt, parseLessons, applyLessons } from "./ai/prompts.js";
 import { getProvider } from "./ai/providers.js";
+import { loadSeedTopics } from "./data/index.js";
+import { activatePack } from "./core/pack.js";
+import { defaultLevel, LEVEL_NAMES } from "./core/placement.js";
+import { CATEGORIES } from "./core/models.js";
 
 export function createApp(store, topics) {
-  const graph = buildGraph(topics);
+  let graph = buildGraph(topics);
   let layout = null;
   const app = {
     graph, topics, store,
+    /** Swap the whole content pack (adult / u16): topics, graph, subjects, level names, placement questions. */
+    loadPack(aud) { activatePack(aud); app.topics = loadSeedTopics(aud); graph = app.graph = buildGraph(app.topics); layout = null; },
     get state() { return store.state; },
     today: () => addDays(dayStr(), store.state.settings.dayOffset || 0),
-    get layout() { return (layout ||= computeLayout(graph)); },
+    get layout() { return (layout ||= computeLayout(app.graph)); },
 
     onboard(name, categories, level = null, audience = "adult", mascot = "owl") {
       store.update((s) => { s.user = createUser(name || "Learner", categories, level, audience); s.user.mascot = mascot; s.streak = createStreak(s.user.id); });
     },
-    setAudience(a) { store.update((s) => { if (s.user) s.user.audience = a === "u16" ? "u16" : "adult"; }); },
+    setAudience(a) {
+      a = a === "u16" ? "u16" : "adult";
+      if (store.state.user && store.state.user.audience === a) return;
+      app.loadPack(a);
+      // the two ages have different lessons, so progress starts fresh (name, buddy and streak record are kept)
+      store.update((s) => { const u = s.user; if (!u) return; u.audience = a; s.sessions = []; s.completions = []; u.level = defaultLevel(Object.keys(CATEGORIES)); u.preferredCategories = []; u.preferences.categories = [];
+        u.interestWeights = Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, 0.6])); });
+    },
     /** Manually override placement (all categories). */
     setLevel(n) {
-      store.update((s) => { const l = s.user.level; l.overall = n; l.name = ["", "Beginner", "Intermediate", "Advanced"][n]; for (const c of Object.keys(l.categories)) l.categories[c] = n; });
+      store.update((s) => { const l = s.user.level; l.overall = n; l.name = LEVEL_NAMES[n]; for (const c of Object.keys(l.categories)) l.categories[c] = n; });
     },
     setPreferences({ categories, sessionSize }) {
       store.update((s) => {
@@ -101,7 +114,7 @@ export function createApp(store, topics) {
       return { progress: ctx.progress, due, suggestions, suggestedIds: new Set(suggestions.map((c) => c.topic.id)), lastTopicId: ctx.recentTopicIds[0] || null };
     },
     advanceDay() { store.update((s) => { s.settings.dayOffset = (s.settings.dayOffset || 0) + 1; }); },
-    reset() { store.reset(); layout = null; try { localStorage.removeItem("atomic-learning-exp:audience"); } catch { /* ignore */ } },
+    reset() { store.reset(); app.loadPack("adult"); try { localStorage.removeItem("atomic-learning-exp:audience"); } catch { /* ignore */ } },
     setMascot(id) { store.update((s) => { if (s.user) s.user.mascot = id; }); },
   };
   return app;

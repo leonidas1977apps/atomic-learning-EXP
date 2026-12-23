@@ -13,19 +13,21 @@ import EXPLAIN_IT from "./explain-it.js";
 import EXPLAIN_BASE from "./explain.js";
 import VIDEOS from "./videos.js";
 import { readingSeconds } from "../core/models.js";
+import { KIDS_ROWS, KIDS_EXPLAIN } from "./kids/index.js";
 
 const EXPLAIN = { ...EXPLAIN_BASE, ...EXPLAIN_PSY, ...EXPLAIN_POL, ...EXPLAIN_IT };
 const FILES = { economics, geopolitics, history, language, science, earth, psychology, politics, it };
 
 /** Build Topic[] from compact seed rows; derives childTopicIds, tags, reading time. Validates references. */
-export function loadSeedTopics() {
+export function loadSeedTopics(audience = "adult") {
+  const kids = audience === "u16", files = kids ? KIDS_ROWS : FILES, EXPLAIN_ALL = kids ? KIDS_EXPLAIN : EXPLAIN, videos = kids ? {} : VIDEOS;  // under-16: own subjects, no videos
   const topics = [];
-  for (const [category, rows] of Object.entries(FILES)) {
+  for (const [category, rows] of Object.entries(files)) {
     for (const [id, title, difficulty, parentTopicId, prerequisites, related, coreInsight, keyFacts, whyItMatters, atomicHabit] of rows) {
-      if (!EXPLAIN[id]) throw new Error(`Seed error: missing plain-terms explainer for ${id}`);
-      const lesson = { coreInsight, keyFacts, whyItMatters, atomicHabit, plain: EXPLAIN[id] };
+      if (!EXPLAIN_ALL[id]) throw new Error(`Seed error: missing plain-terms explainer for ${id}`);
+      const lesson = { coreInsight, keyFacts, whyItMatters, atomicHabit, plain: EXPLAIN_ALL[id] };
       topics.push({
-        video: VIDEOS[id] || null,
+        video: videos[id] || null,
         id, title, category, summary: coreInsight, difficulty,
         tags: [category, ...title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3)],
         prerequisites: [...prerequisites], relatedTopicIds: [...related],

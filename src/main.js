@@ -8,6 +8,7 @@ import { openTopicSheet } from "./ui/detail.js";
 import { openSettings } from "./ui/settings.js";
 import { renderOnboarding } from "./ui/onboarding.js";
 import { applyTheme } from "./ui/theme.js";
+import { activatePack } from "./core/pack.js";
 import { mascotSvg } from "./ui/mascots.js";
 applyTheme();
 
@@ -17,7 +18,9 @@ if (new URLSearchParams(location.search).has("reset")) {
   navigator.serviceWorker?.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
   history.replaceState(null, "", location.pathname);
 }
-const app = createApp(new Store(), loadSeedTopics());
+const store = new Store(); const audience = store.state.user?.audience === "u16" ? "u16" : "adult";
+activatePack(audience);                                           // under-16 users get their own subjects, level names and quiz
+const app = createApp(store, loadSeedTopics(audience));
 function brandMark() { const m = app.state.user?.mascot, el = document.getElementById("brand-mark"); if (el) el.replaceChildren(m ? mascotSvg(m) : "◉"); }
 brandMark(); app.store.subscribe(brandMark);
 const main = document.getElementById("main");

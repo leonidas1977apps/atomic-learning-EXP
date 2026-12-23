@@ -3,6 +3,7 @@ import { h, mount } from "./dom.js";
 import { CATEGORIES } from "../core/models.js";
 import { setAudience, previewAudience, applyTheme } from "./theme.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
+import { activePack } from "../core/pack.js";
 import { startPlacement, currentQuestion, answer, isDone, buildLevel, defaultLevel, LEVEL_NAMES } from "../core/placement.js";
 
 const STEPS = ["welcome", "audience", "profile", "mascot", "quiz", "result"];
@@ -28,11 +29,11 @@ function welcome(go) {
       h("li", h("b", "Up to 3 topics a day"), h("span", "Each one takes under a minute to read.")),
       h("li", h("b", "Built on what you know"), h("span", "Every lesson connects to something you've already learned.")),
       h("li", h("b", "A map that grows"), h("span", "Watch your knowledge branch out over time."))),
-    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 5")));
+    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 6")));
 }
 
-function audience(go) {
-  const next = h("button.btn.primary", { onclick: () => { setAudience(flow.audience); go("profile"); } }, "Continue");
+function audience(go, app) {
+  const next = h("button.btn.primary", { onclick: () => { setAudience(flow.audience); if (activePack() !== flow.audience) { app.loadPack(flow.audience); flow.picked.clear(); flow.placement = null; flow.level = null; } go("profile"); } }, "Continue");
   const sync = () => { next.disabled = !(flow.audience && flow.agreed); };
   const opts = [["u16", "Under 16"], ["adult", "16 or over"]];
   const btns = opts.map(([v, label]) => h("button.aud", { type: "button", "aria-pressed": String(flow.audience === v),
