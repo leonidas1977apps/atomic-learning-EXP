@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#131417">
-  <script>try{var t=localStorage.getItem("atomic-learning-exp:theme");if(localStorage.getItem("atomic-learning-exp:audience")==="u16")t="kids";if(t==="light"||t==="dark"||t==="kids")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("atomic-learning-exp:theme");var u=null;try{u=JSON.parse(localStorage.getItem("atomic-learning-exp:v1")||"{}").user}catch(e){}if(!u)localStorage.removeItem("atomic-learning-exp:audience");if(localStorage.getItem("atomic-learning-exp:audience")==="u16")t="kids";if(t==="light"||t==="dark"||t==="kids")document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta name="description" content="A 3-minute daily learning habit: short, factual bites that build on each other.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -24,7 +24,7 @@
     <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a3"/><stop offset=".5" stop-color="#f5b81c"/><stop offset="1" stop-color="#c77700"/></linearGradient>
   </defs></svg>
   <div class="app">
-    <header class="top"><span class="brand">◉ Atomic</span><button id="gear" class="icon" aria-label="Settings">⚙</button></header>
+    <header class="top"><span class="brand"><span id="brand-mark">◉</span> Atomic</span><button id="gear" class="icon" aria-label="Settings">⚙</button></header>
     <main id="main"></main>
     <nav>
       <button data-tab="today"><span>☀</span>Today</button>

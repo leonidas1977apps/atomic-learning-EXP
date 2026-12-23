@@ -2,7 +2,8 @@ import { h } from "./dom.js";
 import { openSheet, closeSheet } from "./sheet.js";
 import { CATEGORIES } from "../core/models.js";
 import { PROVIDERS } from "../ai/providers.js";
-import { THEMES, getTheme, setTheme, getAudience, setAudience } from "./theme.js";
+import { MASCOTS, mascotSvg } from "./mascots.js";
+import { THEMES, applyTheme, getTheme, setTheme, getAudience, setAudience } from "./theme.js";
 
 export function openSettings(app) {
   const s = app.state; const close = closeSheet;
@@ -16,6 +17,8 @@ export function openSettings(app) {
   const size = h("select", [1, 2, 3].map((n) => h("option", { value: n, selected: n === (s.user?.preferences.sessionSize || 3) }, `${n} topic${n > 1 ? "s" : ""} per day`)));
   openSheet(h(".sheet-body.settings",
     h("h2.title", "Settings"),
+    s.user && [h("h4", "Your buddy"), h(".mpick", MASCOTS.map((m) => h("button.mp", { type: "button", "aria-pressed": String((s.user.mascot || "owl") === m.id), onclick: (e) => {
+      app.setMascot(m.id); e.currentTarget.parentNode.querySelectorAll(".mp").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, mascotSvg(m.id), h("b", m.name), h("small", m.trait))))],
     h("h4", "Age range"), (() => { const opts = [["u16", "Under 16"], ["adult", "16 or over"]]; const cur = s.user?.audience || getAudience();
       return h(".optseg.two", { role: "group", "aria-label": "Age range" }, opts.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(cur === v), onclick: () => { if (v === cur) return; setAudience(v, true); app.setAudience(v); setTimeout(() => { close(); location.reload(); }, 550); } }, t))); })(),
     h("h4", "Appearance"), getAudience() === "u16" ? h("p.muted", "Under-16 mode uses the bright Sunny theme.") : (() => { const seg = h(".optseg", { role: "group", "aria-label": "Appearance" }, THEMES.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(getTheme() === v), onclick: () => { setTheme(v); seg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(THEMES[i][0] === v))); } }, t))); return seg; })(),
@@ -33,7 +36,7 @@ export function openSettings(app) {
       h("h4", "Developer"), h(".row.wrap",
         h("button.btn", { onclick: () => { app.advanceDay(); close(); } }, "Simulate next day"),
         h("button.btn", { onclick: () => { const a = h("a", { href: "data:application/json," + encodeURIComponent(app.store.export()), download: "atomic-learning.json" }); a.click(); } }, "Export data"),
-        resetButton(() => { app.reset(); close(); })))));
+        resetButton(() => { app.reset(); applyTheme({ fade: true }); close(); })))));
 }
 
 /** Two-step reset: first tap arms it (3 seconds), second tap erases. Safer than a stray tap, and no browser pop-up. */

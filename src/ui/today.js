@@ -1,7 +1,8 @@
 // Today: one full-height "bite" page at a time, in a left-sliding carousel with progressive disclosure.
 // A bite unlocks only when the previous one is marked learned. The slide animation is CSS (300ms cubic ease-in-out).
 import { h, mount, fmtTime } from "./dom.js";
-import { catBadge, quickRate, trophy, ytId, videoCard, precacheThumbs } from "./components.js";
+import { star, celebration } from "./mascots.js";
+import { catBadge, quickRate, ytId, videoCard, precacheThumbs } from "./components.js";
 import { glossify } from "./gloss.js";
 import { CATEGORIES } from "../core/models.js";
 import { relationsOf } from "../core/graph.js";
@@ -47,11 +48,12 @@ function build(root, app, ui, sessionId) {
     mount(steps, session.items.map((it, i) => {
       const state = it.completionStatus === "completed" ? "done" : i === u ? "now" : "lock";
       const pop = state === "done" && !earned.has(it.id); if (state === "done") earned.add(it.id);   // pop only the moment it's earned
-      return h("button.step", { class: `${state} ${i === idx ? "cur" : ""} ${pop ? "pop" : ""}`, disabled: i > u, "aria-label": `Bite ${i + 1}${state === "done" ? " (completed, gold trophy)" : state === "lock" ? " (locked)" : ""}`, onclick: () => go(i) },
-        h("i"), h("span.lab", trophy(state === "done" ? "gold" : "silver", 24), String(i + 1)));
+      return h("button.step", { class: `${state} ${i === idx ? "cur" : ""} ${pop ? "pop" : ""}`, disabled: i > u, "aria-label": `Bite ${i + 1}${state === "done" ? " (completed, gold star)" : state === "lock" ? " (locked)" : ""}`, onclick: () => go(i) },
+        h("i"), h("span.lab", star(state === "done" ? "gold" : state === "now" ? "silver" : "faded", 24), String(i + 1)));
     }));
     const st = app.streak(); const done = session.items.filter((x) => x.completionStatus === "completed").length;
     mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`) : null, h("span", fmtTime(session.totalEstimatedSec)));
+    if (idx === n && !paint.shown) { paint.shown = true; setTimeout(() => finish.querySelector('.cel')?.play?.(), 450); }
     titleEl.textContent = done === n ? "Today's session" : session.theme;      // no stale first-topic title once finished
   }
   function refresh() {
@@ -67,8 +69,8 @@ function build(root, app, ui, sessionId) {
   const titleEl = h("h1", session.theme);
   const el = h(".today",
     h("header.hero", h(".kickrow", h(".kicker", new Date(app.today() + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })), meta),
-      titleEl, steps, h(".steps-help", h("button.help-btn", { type: "button", "aria-expanded": "false", onclick: (e) => { const p = e.currentTarget.nextSibling; const open = p.hidden; p.hidden = !open; e.currentTarget.setAttribute("aria-expanded", String(open)); } }, h("span.q", "?"), "What do these trophies mean?"),
-        h(".help-panel", { hidden: true }, h("p", "Each trophy is one bite in today's session."), h("ul", h("li", h("b", "Gold"), " – you've learned it."), h("li", h("b", "Silver"), " – it's your next one. Tap Mark as learned when you're done."), h("li", h("b", "Faded"), " – locked until you finish the one before.")), h("p", "Finish all three to complete today and keep your streak going.")))),
+      titleEl, steps, h(".steps-help", h("button.help-btn", { type: "button", "aria-expanded": "false", onclick: (e) => { const p = e.currentTarget.nextSibling; const open = p.hidden; p.hidden = !open; e.currentTarget.setAttribute("aria-expanded", String(open)); } }, h("span.q", "?"), "What do these stars mean?"),
+        h(".help-panel", { hidden: true }, h("p", "Each star is one bite in today's session."), h("ul", h("li", h("b", "Gold"), " – you've learned it."), h("li", h("b", "Silver"), " – it's your next one. Tap Mark as learned when you're done."), h("li", h("b", "Faded"), " – locked until you finish the one before.")), h("p", "Finish all three to complete today and keep your streak going.")))),
     session.aiError && h(".note-warn", `LLM unavailable (${session.aiError}); showing built-in lessons.`),
     h(".carousel", track));
   mount(root, el);
@@ -130,7 +132,7 @@ function finishPage(app, ui) {
   const st = app.streak(); const { suggestions } = app.mapState();
   const mine = new Set(app.state.user?.preferredCategories || []);
   const next = (suggestions.find((c) => mine.has(c.topic.category)) || suggestions[0])?.topic;     // prefer a subject they chose
-  return h(".finish-card", h(".trophy-big", trophy("gold", 84)), h("h2", "Session complete"),
+  return h(".finish-card", celebration(app.state.user?.mascot || "owl", { tier: "session", auto: false }), h("h2", "Session complete"),
     h("p.lead", `${st.live} day${st.live === 1 ? "" : "s"} in a row. Longest: ${st.longest}.`),
     next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),

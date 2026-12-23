@@ -19,8 +19,8 @@ export function createApp(store, topics) {
     today: () => addDays(dayStr(), store.state.settings.dayOffset || 0),
     get layout() { return (layout ||= computeLayout(graph)); },
 
-    onboard(name, categories, level = null, audience = "adult") {
-      store.update((s) => { s.user = createUser(name || "Learner", categories, level, audience); s.streak = createStreak(s.user.id); });
+    onboard(name, categories, level = null, audience = "adult", mascot = "owl") {
+      store.update((s) => { s.user = createUser(name || "Learner", categories, level, audience); s.user.mascot = mascot; s.streak = createStreak(s.user.id); });
     },
     setAudience(a) { store.update((s) => { if (s.user) s.user.audience = a === "u16" ? "u16" : "adult"; }); },
     /** Manually override placement (all categories). */
@@ -101,7 +101,8 @@ export function createApp(store, topics) {
       return { progress: ctx.progress, due, suggestions, suggestedIds: new Set(suggestions.map((c) => c.topic.id)), lastTopicId: ctx.recentTopicIds[0] || null };
     },
     advanceDay() { store.update((s) => { s.settings.dayOffset = (s.settings.dayOffset || 0) + 1; }); },
-    reset() { store.reset(); layout = null; },
+    reset() { store.reset(); layout = null; try { localStorage.removeItem("atomic-learning-exp:audience"); } catch { /* ignore */ } },
+    setMascot(id) { store.update((s) => { if (s.user) s.user.mascot = id; }); },
   };
   return app;
 }

@@ -8,6 +8,7 @@ import { openTopicSheet } from "./ui/detail.js";
 import { openSettings } from "./ui/settings.js";
 import { renderOnboarding } from "./ui/onboarding.js";
 import { applyTheme } from "./ui/theme.js";
+import { mascotSvg } from "./ui/mascots.js";
 applyTheme();
 
 // Visit /?reset to wipe saved progress (and any old cached app shell) and see the welcome flow again.
@@ -17,6 +18,8 @@ if (new URLSearchParams(location.search).has("reset")) {
   history.replaceState(null, "", location.pathname);
 }
 const app = createApp(new Store(), loadSeedTopics());
+function brandMark() { const m = app.state.user?.mascot, el = document.getElementById("brand-mark"); if (el) el.replaceChildren(m ? mascotSvg(m) : "◉"); }
+brandMark(); app.store.subscribe(brandMark);
 const main = document.getElementById("main");
 const views = { today: renderToday, map: renderMap, history: renderHistory };
 let tab = location.hash.slice(1) in views ? location.hash.slice(1) : "today";

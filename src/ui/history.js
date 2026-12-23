@@ -1,5 +1,6 @@
 import { h, mount, fmtDate } from "./dom.js";
-import { catBadge, trophy } from "./components.js";
+import { catBadge } from "./components.js";
+import { star } from "./mascots.js";
 import { addDays } from "../core/dates.js";
 import { CATEGORIES } from "../core/models.js";
 import { isDue } from "../core/progress.js";
@@ -13,7 +14,7 @@ export function renderHistory(root, app, ui) {
   const reviewed = [...prog.values()].filter((p) => p.count > 1).length;
   mount(root,
     h(".stats", stat(st.live, "day streak"), stat(st.longest, "longest"), stat(prog.size, `of ${app.topics.length} topics`), stat(reviewed, "revisited")),
-    h(".card.streak14", h("h3", "14-day streak"), st.live >= 14 && h("span.crown", { title: "14 days in a row!" }, trophy("gold", 26)), h(".strip", Array.from({ length: 14 }, (_, i) => h("span.day", { class: i < st.live ? "on" : i === st.live && doneDays.size >= 0 ? "soon" : "", title: `Day ${i + 1}` }))), h("p.muted.small", st.live >= 14 ? "14 days in a row. Brilliant." : `${Math.min(st.live, 14)} of 14 days. Learn something each day to fill the next one.`)),
+    h(".card.streak14", h("h3", "14-day streak"), st.live >= 14 && h("span.crown", { title: "14 days in a row!" }, star("gold", 26)), h(".strip", Array.from({ length: 14 }, (_, i) => h("span.day", { class: i < st.live ? "on" : i === st.live && doneDays.size >= 0 ? "soon" : "", title: `Day ${i + 1}` }))), h("p.muted.small", st.live >= 14 ? "14 days in a row. Brilliant." : `${Math.min(st.live, 14)} of 14 days. Learn something each day to fill the next one.`)),
     due.length ? h(".card", h("h3", `Due for review (${due.length})`), h(".chips", due.slice(0, 12).map((p) => {
       const t = app.graph.byId.get(p.topicId); return h("button.chip", { style: { "--c": CATEGORIES[t.category].color }, onclick: () => ui.openTopic(t.id) }, t.title);
     }))) : null,
