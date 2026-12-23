@@ -1,0 +1,59 @@
+// Original MIDI-style jingle for the intro story, synthesised live with the Web Audio API (no audio files, nothing copyrighted).
+// One bar per story scene: 100 BPM, 4/4, eighth-note grid = 0.3 s, so a bar lasts exactly 2.4 s.
+const KEY = "atomic-learning-exp:sound";
+export const isSoundOn = () => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } };
+export const setSoundOn = (on) => { try { localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* ignore */ } if (!on) jingle.stop(); };
+
+const NOTE = { C2: 65.41, D2: 73.42, F2: 87.31, G2: 98, C3: 130.81, D3: 146.83, F3: 174.61, G3: 196, C4: 261.63, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, C6: 1046.5, E6: 1318.5, G6: 1568 };
+const STEP = 0.3;   // one eighth note
+// melody per bar/scene (8 eighths; "-" = rest) and bass (root/fifth on the quarter notes)
+const BARS = [
+  { m: "C4 E4 G4 E4 A4 G4 E4 -", b: ["C3", "G2", "C3", "G2"] },            // 1 curious: a small tune that wonders
+  { m: "C5 - G4 - E5 - C5 G4", b: ["C3", "C3", "G2", "G2"] },                // 2 bouncy: cutting into bites
+  { m: "F4 A4 C5 - A4 C5 F5 -", b: ["F2", "C3", "F2", "C3"] },               // 3 steady: three minutes a day
+  { m: "G4 B4 D5 G5 D5 B4 G4 -", b: ["G2", "D3", "G2", "D3"] },              // 4 flowing: everything connects
+  { m: "C5 E5 G5 C6 - - - -", b: ["C3", "-", "C3", "-"] },                   // 5 arrival: ta-da
+];
+// small chimes timed to what happens on screen: [seconds into the bar, note]
+const SFX = [
+  [[0.05, "C3"], [0.25, "G3"], [0.5, "C4"], [0.75, "G4"]],
+  [[1.15, "C6"], [1.4, "E6"], [1.65, "G6"]],
+  [[0.6, "C6"], [1.15, "E6"], [1.7, "G6"]],
+  [[0.3, "E6"], [0.6, "C6"], [0.9, "G6"], [1.2, "E6"], [1.4, "C6"]],
+  [[0.9, "E6"], [1.2, "G6"], [1.5, "C6"], [1.8, "E6"]],
+];
+
+let ctx = null, master = null, unlocked = false;
+const ensure = () => { if (ctx) return ctx; const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return null;
+  ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); return ctx; };
+
+function tone(freq, t, dur, { type = "square", gain = 0.05, lp = 2600, attack = 0.01 } = {}) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+  o.type = type; o.frequency.value = freq; f.type = "lowpass"; f.frequency.value = lp;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function tick(t) {   // tiny hi-hat: a burst of filtered noise
+  const len = Math.floor(ctx.sampleRate * 0.04), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = buf; f.type = "highpass"; f.frequency.value = 6000; g.gain.value = 0.025;
+  s.connect(f); f.connect(g); g.connect(master); s.start(t);
+}
+
+export const jingle = {
+  /** Must be called from a tap/click once; afterwards bars can start any time. Returns true when sound is available. */
+  unlock() { const c = ensure(); if (!c) return false; if (c.state === "suspended") c.resume?.(); unlocked = true; return true; },
+  get ready() { return unlocked && !!ctx && ctx.state !== "suspended"; },
+  /** Play the bar that belongs to story scene `i` (0-based). */
+  playBar(i) {
+    if (!isSoundOn() || !unlocked || !ctx) return;
+    if (ctx.state !== "running") { ctx.resume?.().then(() => { if (ctx.state === "running") jingle.playBar(i); }); return; }
+    const bar = BARS[Math.min(i, BARS.length - 1)], t0 = ctx.currentTime + 0.03; master.gain.cancelScheduledValues(t0); master.gain.setValueAtTime(0.5, t0);
+    bar.m.split(" ").forEach((n, k) => { if (n !== "-") tone(NOTE[n], t0 + k * STEP, i === 4 && k === 3 ? 1.6 : STEP * 0.9, { type: "square", gain: 0.045, lp: 2200 }); });
+    bar.b.forEach((n, k) => { if (n !== "-") tone(NOTE[n], t0 + k * STEP * 2, STEP * 1.8, { type: "triangle", gain: 0.12, lp: 900 }); });
+    for (let k = 1; k < 8; k += 2) tick(t0 + k * STEP);
+    SFX[i]?.forEach(([dt, n]) => tone(NOTE[n], t0 + dt, 0.35, { type: "sine", gain: 0.06, lp: 6000, attack: 0.005 }));
+    if (i === 4) [["C4", 0], ["E4", 0], ["G4", 0], ["C5", 0]].forEach(([n]) => tone(NOTE[n], t0 + 0.9, 1.9, { type: "triangle", gain: 0.05, lp: 1800 }));   // final chord rings out
+  },
+  stop() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.0001, t + 0.25); },
+};

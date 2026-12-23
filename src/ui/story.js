@@ -2,6 +2,7 @@
 // Auto-advances (about 2.6 s a scene), tap to go faster, Skip to leave. With reduced motion it only advances on tap.
 import { h, svg } from "./dom.js";
 import { MASCOTS, ensureSprite } from "./mascots.js";
+import { jingle, isSoundOn, setSoundOn } from "./sound.js";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const M = Object.fromEntries(MASCOTS.map((m) => [m.id, m]));
@@ -48,7 +49,7 @@ const SCENES = [
     ${star(112, 14, 96, .2, "sc-bigstar")}${spark(70, 40, 20, 1.0)}${spark(236, 52, 24, 1.2)}${spark(96, 110, 16, 1.4)}${spark(222, 118, 18, 1.1)}
     ${buddy("dino", 4, 172, 60, "sc-hop", .1)}${buddy("fox", 66, 172, 60, "sc-hop", .25)}${buddy("owl", 128, 172, 60, "sc-hop", .4)}${buddy("ele", 190, 172, 60, "sc-hop", .55)}${buddy("lion", 252, 172, 60, "sc-hop", .7)}` },
 ];
-export const STORY_MS = 2600;
+export const STORY_MS = 2400;   // exactly one bar of the jingle (8 eighths at 100 BPM)
 
 export function storyStep(go) {
   ensureSprite();
@@ -56,18 +57,28 @@ export function storyStep(go) {
   const stage = h(".story-stage"), cap = h(".story-cap"), segs = h(".story-segs", SCENES.map(() => h("i", h("b"))));
   const cta = h("button.btn.primary.story-go", { type: "button", onclick: () => leave() }, "Let's go");
   const skip = h("button.btn.ghost.story-skip", { type: "button", onclick: () => leave() }, "Skip");
-  const leave = () => { clearTimeout(timer); go("welcome"); };
+  let played = -1, gone = false;
+  const speaker = (on) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+  const hint = h(".story-hint", "Tap anywhere for sound");
+  const snd = h("button.story-snd", { type: "button", "aria-label": "Sound", onclick: (e) => { e.stopPropagation();
+    const on = !isSoundOn(); setSoundOn(on); if (on) { jingle.unlock(); played = i; jingle.playBar(i); } paintSnd(); } });
+  const paintSnd = () => { const on = isSoundOn(); snd.innerHTML = speaker(on); snd.setAttribute("aria-pressed", String(on)); snd.setAttribute("aria-label", on ? "Sound on" : "Sound off"); hint.hidden = !on || jingle.ready; };
+  const bar = () => { if (isSoundOn() && jingle.ready) { played = i; jingle.playBar(i); } paintSnd(); };
+  // browsers only allow sound after a tap: the first tap anywhere unlocks it and joins the music at the current scene
+  const unlockOnTap = () => { if (gone) return; jingle.unlock(); setTimeout(() => { if (!gone && played !== i && isSoundOn()) { played = i; jingle.playBar(i); } paintSnd(); }, 380); };
+  document.addEventListener("pointerdown", unlockOnTap, { once: true, capture: true });
+  const leave = () => { gone = true; clearTimeout(timer); jingle.stop(); document.removeEventListener("pointerdown", unlockOnTap, true); go("welcome"); };
   const draw = () => {
     const sc = SCENES[i];
     stage.replaceChildren(svg("svg", { viewBox: "0 0 320 290", class: `story-art s${i}`, role: "img", "aria-label": sc.title, html: sc.art() }));
     cap.replaceChildren(h("h1.story-title", sc.title), h("p.lead", sc.sub));
     [...segs.children].forEach((s, k) => { s.className = k < i ? "done" : k === i ? "now" : ""; });
-    cta.hidden = i !== last; skip.hidden = i === last; clearTimeout(timer);
+    cta.hidden = i !== last; skip.hidden = i === last; clearTimeout(timer); bar();
     if (i < last && !reduced()) timer = setTimeout(() => { i++; draw(); }, STORY_MS);
   };
   const next = () => { if (i < last) { i++; draw(); } };
   const el = h(".story", { style: { "--ms": STORY_MS + "ms" } },
-    h(".story-top", segs),
+    h(".story-top", snd, segs), hint,
     h(".story-body", { onclick: next }, stage, cap),
     h(".foot", cta, skip));
   draw();

@@ -488,3 +488,14 @@ body[data-tab=today].on-finish .finish-slide { padding:16px 20px 100px; justify-
 body[data-tab=today].on-finish .finish-card { width:100%; margin:0 auto; }
 body[data-tab=today].on-finish .cel { margin-top:70px; }
 .finish-slide { touch-action:pan-y; }
+/* EXP build 9: story sound controls */
+.story-snd { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; padding:0; }
+.story-snd[aria-pressed="false"] { color:var(--muted); }
+.story-hint { text-align:center; font-size:13px; font-weight:700; color:var(--muted); margin:2px 0 0; animation:hintpulse 1.6s ease-in-out infinite; } @keyframes hintpulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+.story-hint[hidden] { display:none; }
+.story-top { align-items:center; }
+/* build 9: finish page fits the screen (no scrolling), scaled from one 360px-wide design and centred */
+.finish-slide, body[data-tab=today].on-finish .finish-slide { position:relative; overflow:hidden; padding:0; touch-action:none; justify-content:flex-start; align-items:stretch; display:block; }
+.finish-card { position:absolute; left:50%; top:calc(50% - 22px); width:360px; max-width:none; gap:12px; transform:translate(-50%,-50%) scale(var(--fs,1)); transform-origin:50% 50%; }
+body[data-tab=today].on-finish .cel { margin-top:34px; }
+.finish-card h2 { margin:0; }

@@ -48,6 +48,14 @@ function build(root, app, ui, sessionId) {
     if (!compact && y > 48 && range > 260) setCompact(true); else if (compact && y < 8) setCompact(false); };
   setCompact(false);
   [...slides.map((s) => s.scroll), finish].forEach((sc) => sc.addEventListener("scroll", () => onScroll(sc), { passive: true }));
+  // The finish page never scrolls: its whole design (buddy, stars, text, buttons) is scaled to fit whatever space the device gives it.
+  function fitFinish() {
+    const card = finish.querySelector(".finish-card"); if (!card || !finish.clientWidth) return;
+    const W = finish.clientWidth - 24, H = finish.clientHeight - 56;   // room left under the content for the menu chevron
+    const s = Math.max(0.45, Math.min(1.35, W / 360, H / card.offsetHeight));
+    card.style.setProperty("--fs", s.toFixed(3));
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(fitFinish).observe(finish);
   let lastIdx = idx;
   function go(i) {
     if (i > unlocked()) return;                       // progressive disclosure: locked until previous bite is learned
@@ -85,7 +93,7 @@ function build(root, app, ui, sessionId) {
     const session = cur();
     if (app.state.user?.audience !== "u16") precacheThumbs(session.items.map((x) => x.videoUrl));   // warm every thumbnail for today's bites up front
     slides.forEach((s, i) => s.update(session.items[i], unlocked()));
-    mount(finish, finishPage(app, ui));
+    mount(finish, finishPage(app, ui)); fitFinish();
     if (idx > unlocked()) idx = unlocked();
     paint();
   }
