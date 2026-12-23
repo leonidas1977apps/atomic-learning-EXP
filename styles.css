@@ -409,3 +409,8 @@ ul.terms { margin:8px 0 0; padding-left:18px; font-size:14px; color:var(--muted)
 .cel-stars { position:absolute; top:0; left:50%; width:230px; height:204px; margin-left:-115px; }
 .cel-stars .cel-star { position:absolute; }
 .cel { margin-top:104px; }
+/* EXP build 6.1: header reset + "continue learning" text link */
+.top .tools { display:flex; align-items:center; gap:8px; }
+.reset-btn { font:inherit; font-size:13px; font-weight:700; height:34px; padding:0 12px; border-radius:10px; border:1px solid color-mix(in srgb,#d6455d 55%,var(--line)); background:var(--card); color:#d6455d; cursor:pointer; }
+.textlink { display:block; margin:14px auto 4px; padding:8px 12px; background:none; border:0; font:inherit; font-weight:700; font-size:15px; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.textlink:disabled { opacity:.55; cursor:default; text-decoration:none; }

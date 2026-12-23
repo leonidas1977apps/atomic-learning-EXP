@@ -49,10 +49,22 @@ export function createApp(store, topics) {
     },
     setSettings(patch) { store.update((s) => Object.assign(s.settings, patch)); },
 
+    /** The newest session dated today (there can be extra "continue learning" ones). */
+    todaySession() { const today = app.today(); return [...store.state.sessions].reverse().find((x) => x.date === today) || null; },
+    /** Another session on the same day for anyone who wants to keep going. Returns it, or null when nothing is left to offer. */
+    async moreSession() {
+      const s = store.state; const today = app.today();
+      let session = generateSession({ graph, completions: s.completions, sessions: s.sessions, user: s.user, today });
+      if (!session.items.length) return null;
+      session = await app.enrich(session);
+      store.update((st) => { st.sessions.push(session); });
+      return session;
+    },
+
     /** Today's session; generates (and optionally AI-enriches) it once per day. */
     async ensureSession() {
       const s = store.state; const today = app.today();
-      let session = s.sessions.find((x) => x.date === today);
+      let session = app.todaySession();
       if (session) return session;
       session = generateSession({ graph, completions: s.completions, sessions: s.sessions, user: s.user, today });
       session = await app.enrich(session);

@@ -6,7 +6,8 @@ import { renderMap } from "./ui/map.js";
 import { renderHistory } from "./ui/history.js";
 import { openTopicSheet } from "./ui/detail.js";
 import { openSettings } from "./ui/settings.js";
-import { renderOnboarding } from "./ui/onboarding.js";
+import { renderOnboarding, resetOnboarding } from "./ui/onboarding.js";
+import { closeSheet } from "./ui/sheet.js";
 import { applyTheme } from "./ui/theme.js";
 import { activatePack } from "./core/pack.js";
 import { mascotSvg } from "./ui/mascots.js";
@@ -40,6 +41,11 @@ const ui = {
   },
 };
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => { ui.go(b.dataset.tab); main.scrollTo(0, 0); }));
+// Pre-alpha: one-tap reset back to the very start of onboarding, always visible.
+document.getElementById("reset").addEventListener("click", () => {
+  closeSheet(); resetOnboarding(); main.replaceChildren(); app.reset(); applyTheme({ fade: true });
+  tab = "today"; history.replaceState(null, "", location.pathname); main.scrollTo?.(0, 0);
+});
 document.getElementById("gear").addEventListener("click", () => openSettings(app));
 app.store.subscribe(() => {
   const open = document.getElementById("sheet").classList.contains("open");

@@ -38,17 +38,5 @@ export function openSettings(app) {
         provider, model, url, key],
       h("h4", "Developer"), h(".row.wrap",
         h("button.btn", { onclick: () => { app.advanceDay(); close(); } }, "Simulate next day"),
-        h("button.btn", { onclick: () => { const a = h("a", { href: "data:application/json," + encodeURIComponent(app.store.export()), download: "atomic-learning.json" }); a.click(); } }, "Export data"),
-        resetButton(() => { app.reset(); applyTheme({ fade: true }); close(); })))));
-}
-
-/** Two-step reset: first tap arms it (3 seconds), second tap erases. Safer than a stray tap, and no browser pop-up. */
-function resetButton(doReset) {
-  let timer = null;
-  const b = h("button.btn.danger", { type: "button", onclick: () => {
-    if (b.dataset.armed) { clearTimeout(timer); doReset(); return; }
-    b.dataset.armed = "1"; b.textContent = "Tap again to erase everything";
-    timer = setTimeout(() => { delete b.dataset.armed; b.textContent = "Reset all data"; }, 3000);
-  } }, "Reset all data");
-  return b;
+        h("button.btn", { onclick: () => { const a = h("a", { href: "data:application/json," + encodeURIComponent(app.store.export()), download: "atomic-learning.json" }); a.click(); } }, "Export data")))));
 }

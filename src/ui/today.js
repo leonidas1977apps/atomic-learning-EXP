@@ -14,7 +14,7 @@ let idx = 0, idxFor = null;
 export function renderToday(root, app, ui) {
   const s = app.state;
   if (!s.user) return;
-  const session = s.sessions.find((x) => x.date === app.today());
+  const session = app.todaySession();
   if (!session) {
     view = null;
     loading ||= app.ensureSession().finally(() => { loading = null; });
@@ -142,10 +142,11 @@ function finishPage(app, ui) {
   const st = app.streak(); const { suggestions } = app.mapState();
   const mine = new Set(app.state.user?.preferredCategories || []);
   const next = (suggestions.find((c) => mine.has(c.topic.category)) || suggestions[0])?.topic;     // prefer a subject they chose
-  const ses = app.state.sessions.find((x) => x.date === app.today()); const doneToday = ses ? ses.items.filter((x) => x.completionStatus === "completed").length : 0;
+  const ses = app.todaySession(); const doneToday = ses ? ses.items.filter((x) => x.completionStatus === "completed").length : 0;
   return h(".finish-card", celebration(app.state.user?.mascot || "owl", { tier: "session", auto: false, count: doneToday }), h("h2", "Session complete"),
     h("p.lead", `${st.live} day${st.live === 1 ? "" : "s"} in a row. Longest: ${st.longest}.`),
     next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
-    h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"));
+    h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"),
+    h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, "Continue learning"));
 }
