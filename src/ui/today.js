@@ -3,6 +3,7 @@
 import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
 import { startTourWhenReady } from "./tour.js";
+import { offerInstall } from "./install.js";
 import { setMapMode } from "./map.js";
 import { sfx } from "./sound.js";
 import { openPopQuiz } from "./popquiz.js";
@@ -29,7 +30,7 @@ export function renderToday(root, app, ui) {
   }
   if (view && view.sessionId === session.id && root.contains(view.el)) return view.refresh();
   view = build(root, app, ui, session.id);
-  if (!s.user.toured && !tourQueued) { tourQueued = true; startTourWhenReady(app, () => app.setToured()).finally(() => { tourQueued = false; }); }   // first run only: freeze, render everything, then coach marks
+  if (!s.user.toured && !tourQueued) { tourQueued = true; startTourWhenReady(app, () => { app.setToured(); offerInstall(3500); }).finally(() => { tourQueued = false; }); }   // first run only: freeze, render everything, then coach marks
 }
 
 function build(root, app, ui, sessionId) {

@@ -3,6 +3,7 @@ import { openSheet, closeSheet } from "./sheet.js";
 import { CATEGORIES } from "../core/models.js";
 import { isSoundOn, setSoundOn } from "./sound.js";
 import { VERSION } from "../version.js";
+import { installRow } from "./install.js";
 import { LEVEL_NAMES } from "../core/placement.js";
 import { PROVIDERS } from "../ai/providers.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
@@ -31,6 +32,7 @@ export function openSettings(app, ui) {
     s.user && [h("h4", "Your level"), h("p.muted", `Placed as ${s.user.level?.name || "Beginner"}. Adjust if it feels too easy or too hard.`), levelSel,
       h("h4", "Interests"), h(".chips", Object.entries(CATEGORIES).map(([id, c]) => h("button.chip.big", { class: cats.has(id) ? "sel" : "", style: { "--c": c.color },
       onclick: (e) => { cats.has(id) ? cats.delete(id) : cats.add(id); e.currentTarget.classList.toggle("sel"); } }, c.label))), h("h4", "Session size"), size],
+    installRow(),
     h("button.btn.primary", { onclick: () => {
       app.setSettings({ provider: provider.value, model: model.value.trim(), baseUrl: url.value.trim(), apiKey: key.value.trim() });
       if (s.user && levelSel.value) app.setLevel(Number(levelSel.value));

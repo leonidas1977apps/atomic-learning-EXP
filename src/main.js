@@ -13,6 +13,8 @@ import { openSheet, closeSheet } from "./ui/sheet.js";
 import { applyTheme } from "./ui/theme.js";
 import { activatePack } from "./core/pack.js";
 import { mascotSvg } from "./ui/mascots.js";
+import { initInstall, offerInstall } from "./ui/install.js";
+initInstall();
 applyTheme();
 
 // Visit /?reset to wipe saved progress (and any old cached app shell) and see the welcome flow again.
@@ -64,6 +66,7 @@ app.store.subscribe(() => {
   if (open && !document.querySelector("#sheet .sheet-body input")) { /* keep sheet; detail re-renders itself */ }
 });
 ui.rerender();
+if (app.state.user?.toured) offerInstall(6000);   // returning, already toured: offer once things are quiet
 window.app = app; // handy for debugging in the console
 
 // soft tap sound on buttons and tabs (not on the rating buttons, which play the star sound; not in the intro story or tour)
