@@ -15,13 +15,39 @@ const stepsFor = (kids) => [
   { sel: () => first("#gear"), title: "Make it yours", text: kids ? "Change your buddy, your level, or the look of the app here." : "Swap your buddy, change your level, or switch between light and dark." },
 ];
 
+/** Freeze the screen: an invisible full-screen shield swallows every touch/scroll, and the lesson stops any momentum scroll. */
+export function lockScreen() {
+  if (document.querySelector(".tour-shield")) return;
+  const sh = h(".tour-shield"); const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+  ["touchmove", "wheel"].forEach((ev) => sh.addEventListener(ev, stop, { passive: false })); sh.addEventListener("click", stop);
+  document.body.classList.add("tour-lock"); document.body.append(sh);
+}
+export function unlockScreen() { document.body.classList.remove("tour-lock"); document.querySelector(".tour-shield")?.remove(); }
+
+/** Lock first, let the whole screen render and settle (top bar, tab bar, progress, lesson, fonts, images), and only then show the coach marks. */
+export async function startTourWhenReady(app, onDone = () => {}) {
+  if (document.querySelector(".tour")) return;
+  lockScreen();
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  const ready = () => { const need = [".top", "nav", ".steps", `${LIVE} .slide-bar`, `${LIVE} .plain, ${LIVE} .insight`];
+    return need.every((s) => { const el = document.querySelector(s); const r = el?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0; }); };
+  try {
+    await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
+    const t0 = Date.now(); document.body.classList.remove("hdr-compact", "nav-open");
+    while (Date.now() - t0 < 4000 && !(ready() && [...document.images].every((i) => i.complete))) await new Promise((r) => setTimeout(r, 120));
+    await frame(); await frame(); await new Promise((r) => setTimeout(r, 450));   // let slide / star animations finish
+    if (!ready() || !document.querySelector(".slide.bite") || app.state.user?.toured) { unlockScreen(); return; }
+    startTour(app, onDone);
+  } catch { unlockScreen(); }
+}
+
 export function startTour(app, onDone = () => {}) {
   if (document.querySelector(".tour")) return;
   const kids = app.state.user?.audience === "u16", steps = stepsFor(kids), mascot = app.state.user?.mascot || "owl";
   const hole = h(".tour-hole"), line = h(".tour-line", h("i")), card = h(".tour-card");
   const root = h(".tour", { role: "dialog", "aria-modal": "true", "aria-label": "Quick tour" }, hole, line, card);
   let i = -1;
-  const end = () => { document.body.classList.remove("tour-lock"); removeEventListener("resize", place); root.classList.remove("in"); setTimeout(() => root.remove(), 250); onDone(); };
+  const end = () => { unlockScreen(); removeEventListener("resize", place); root.classList.remove("in"); setTimeout(() => root.remove(), 250); onDone(); };
   const go = (n) => { i = n; if (i >= steps.length) return end();
     document.querySelector(`${LIVE} .slide-scroll`)?.scrollTo?.(0, 0);
     const s = steps[i]; const last = i === steps.length - 1;
@@ -46,5 +72,5 @@ export function startTour(app, onDone = () => {}) {
     line.classList.toggle("up", !below);
   }
   addEventListener("resize", place);
-  document.body.classList.add("tour-lock"); document.body.append(root); requestAnimationFrame(() => root.classList.add("in")); go(0);
+  lockScreen(); document.body.append(root); requestAnimationFrame(() => root.classList.add("in")); go(0);
 }

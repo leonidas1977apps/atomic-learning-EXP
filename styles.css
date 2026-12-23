@@ -485,7 +485,7 @@ body[data-tab=today].on-finish nav { display:none; }
 body[data-tab=today].on-finish.nav-open nav { display:flex; }
 body[data-tab=today].on-finish.nav-open #nav-handle { bottom:calc(60px + env(safe-area-inset-bottom)); }
 body[data-tab=today].on-finish .finish-slide { padding:16px 20px 100px; justify-content:flex-start; }
-body[data-tab=today].on-finish .finish-card { width:100%; margin:0 auto; }
+body[data-tab=today].on-finish .finish-card { width:360px; margin:0; }
 body[data-tab=today].on-finish .cel { margin-top:70px; }
 .finish-slide { touch-action:pan-y; }
 /* EXP build 9: story sound controls */
@@ -503,9 +503,9 @@ body[data-tab=today].on-finish .cel { margin-top:34px; }
 .story-hint { background:none; border:0; font:inherit; font-size:13px; font-weight:700; cursor:pointer; padding:6px 10px; animation:none; }
 body.onb .top { display:none; }
 /* build 9.2: from the moment the first-run tour is queued until it ends, the app behind it is frozen (no taps, no scrolling, no momentum) */
-body.tour-lock main, body.tour-lock nav, body.tour-lock .top, body.tour-lock #nav-handle { pointer-events:none; touch-action:none; }
-body.tour-lock .slide-scroll, body.tour-lock main { overflow:hidden !important; }
-body.tour-lock { overflow:hidden; }
+/* build 12: while the first-run tour is being prepared the screen is covered by an invisible shield (no layout changes, so both bars render normally) */
+.tour-shield { position:fixed; inset:0; z-index:150; touch-action:none; background:transparent; }
+body.tour-lock .slide-scroll { overflow:hidden !important; }
 /* build 9.3: centred story progress, back/replay, finish next-session link */
 .story-segs { margin-right:0; } .story-top { padding-right:0; }
 .story-row { display:flex; justify-content:space-between; align-items:center; width:100%; }
@@ -544,3 +544,7 @@ body.pq-open { overflow:hidden; }
 /* build 11: brand icon */
 .logo.brandlogo { background:none; box-shadow:none; width:auto; height:auto; border-radius:0; } .logo.brandlogo img { display:block; border-radius:22px; box-shadow:0 8px 28px rgba(13,17,48,.35); }
 #brand-mark img { display:block; border-radius:6px; }
+/* build 12: finish-page next-session link reads as plain interactive text (no underline); finish stage stays inside the app column */
+.finish-card > .textlink { text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+.finish-card > .textlink span { text-decoration:none; } .finish-card > .textlink .sep { padding:0; font-size:18px; line-height:1; }
+.finish-slide { max-width:100%; contain:layout paint; }

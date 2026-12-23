@@ -2,7 +2,7 @@
 // A bite unlocks only when the previous one is marked learned. The slide animation is CSS (300ms cubic ease-in-out).
 import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
-import { startTour } from "./tour.js";
+import { startTourWhenReady } from "./tour.js";
 import { sfx } from "./sound.js";
 import { openPopQuiz } from "./popquiz.js";
 import { QUIZ_LEN, RULE } from "../core/popquiz.js";
@@ -27,7 +27,7 @@ export function renderToday(root, app, ui) {
   }
   if (view && view.sessionId === session.id && root.contains(view.el)) return view.refresh();
   view = build(root, app, ui, session.id);
-  if (!s.user.toured && !tourQueued) { tourQueued = true; document.body.classList.add("tour-lock"); setTimeout(() => { tourQueued = false; if (!app.state.user?.toured && document.querySelector(".slide.bite")) startTour(app, () => app.setToured()); else document.body.classList.remove("tour-lock"); }, 900); }   // first run only
+  if (!s.user.toured && !tourQueued) { tourQueued = true; startTourWhenReady(app, () => app.setToured()).finally(() => { tourQueued = false; }); }   // first run only: freeze, render everything, then coach marks
 }
 
 function build(root, app, ui, sessionId) {
@@ -54,8 +54,8 @@ function build(root, app, ui, sessionId) {
   // The finish page never scrolls: its whole design (buddy, stars, text, buttons) is scaled to fit whatever space the device gives it.
   function fitFinish() {
     const card = finish.querySelector(".finish-card"); if (!card || !finish.clientWidth) return;
-    const W = finish.clientWidth - 24, H = finish.clientHeight - 56;   // room left under the content for the menu chevron
-    const s = Math.max(0.45, Math.min(1.35, W / 360, H / card.offsetHeight));
+    const W = Math.min(finish.clientWidth, 560) - 24, H = finish.clientHeight - 56;   // room left under the content for the menu chevron
+    const s = Math.max(0.45, Math.min(1.12, W / 360, H / card.offsetHeight));   // never larger than 1.12x, so wide screens keep a phone-sized card
     card.style.setProperty("--fs", s.toFixed(3));
   }
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(fitFinish).observe(finish);
@@ -177,5 +177,5 @@ function finishPage(app, ui) {
     : next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
     h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"),
-    h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, h("span", "Still hungry for more?"), h("span.sep", " › "), h("span", "Next session")));
+    h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, h("span", "Still hungry for more?"), h("span.sep", "›"), h("span", "Start next session")));
 }
