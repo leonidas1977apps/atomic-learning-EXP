@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Atomic: a silhouette of a thinker inside an atom">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232a66"/><stop offset="1" stop-color="#0d1130"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke-width="15" stroke-linecap="round">
+    <ellipse cx="256" cy="256" rx="214" ry="82" stroke="#7c93ff"/>
+    <ellipse cx="256" cy="256" rx="214" ry="82" stroke="#f7c948" transform="rotate(60 256 256)"/>
+    <ellipse cx="256" cy="256" rx="214" ry="82" stroke="#5ad1b0" transform="rotate(120 256 256)"/>
+  </g>
+  <!-- silhouette: swept-back wild hair, face, ears, shoulders -->
+  <g fill="#f4ecd8">
+    <ellipse cx="256" cy="236" rx="112" ry="96"/>
+    <path d="M134 444 C134 376 190 346 256 346 C322 346 378 376 378 444 Z"/>
+    <ellipse cx="196" cy="282" rx="11" ry="20"/><ellipse cx="316" cy="282" rx="11" ry="20"/>
+    <ellipse cx="256" cy="272" rx="60" ry="80"/>
+    <circle cx="256" cy="158" r="44"/><circle cx="210" cy="170" r="38"/><circle cx="302" cy="170" r="38"/>
+    <circle cx="174" cy="206" r="34"/><circle cx="338" cy="206" r="34"/>
+    <circle cx="158" cy="252" r="30"/><circle cx="354" cy="252" r="30"/>
+    <circle cx="170" cy="294" r="23"/><circle cx="342" cy="294" r="23"/>
+    <path d="M214 200 C226 168 286 168 298 200 L298 214 L214 214 Z"/>
+  </g>
+  <!-- brows, eyes and moustache cut into the silhouette -->
+  <g fill="#0d1130">
+    <rect x="212" y="238" width="36" height="8" rx="4"/><rect x="264" y="238" width="36" height="8" rx="4"/>
+    <circle cx="230" cy="262" r="6"/><circle cx="282" cy="262" r="6"/>
+    <path d="M256 304 C240 292 204 294 194 322 C218 312 238 316 256 311 C274 316 294 312 318 322 C308 294 272 292 256 304 Z"/>
+  </g>
+  <!-- electrons -->
+  <circle cx="470" cy="256" r="17" fill="#7c93ff" stroke="#0d1130" stroke-width="5"/>
+  <circle cx="149" cy="145" r="17" fill="#f7c948" stroke="#0d1130" stroke-width="5" transform="translate(0 0)"/>
+  <circle cx="149" cy="367" r="17" fill="#5ad1b0" stroke="#0d1130" stroke-width="5"/>
+</svg>

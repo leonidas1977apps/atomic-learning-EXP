@@ -511,9 +511,36 @@ body.tour-lock { overflow:hidden; }
 .story-row { display:flex; justify-content:space-between; align-items:center; width:100%; }
 .story .foot { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:96px; }
 .story-replay { align-self:center; } .story-replay[hidden], .story-row[hidden] { display:none; }
-.textlink .sep { text-decoration:none; display:inline-block; }
+.textlink .sep { text-decoration:none; display:inline-block; padding:0 .35em; }
 /* build 10: under-16 video card (own artwork, nothing loads from YouTube until tapped) */
 .kv-card .kv-poster { background:linear-gradient(135deg, color-mix(in srgb, var(--c, var(--accent)) 55%, #1b2150), #1b2150); color:#fff; }
 .kv-card .kv-art { position:absolute; inset:0; }
 .kv-card .kv-title { position:absolute; left:14px; right:14px; bottom:14px; font-weight:800; font-size:15px; line-height:1.25; padding-right:92px; text-shadow:0 1px 6px rgba(0,0,0,.4); }
 .kv-card .thumb iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+/* build 11: pop quiz (rule of 9), medals, progress graph */
+.pq { position:fixed; inset:0; z-index:90; background:var(--bg); overflow-y:auto; opacity:0; transition:opacity .25s ease; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+.pq.in { opacity:1; }
+.pq-body { max-width:560px; margin:0 auto; min-height:100%; padding:max(18px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; }
+.pq-top { display:flex; align-items:center; font-size:15px; } .pq-skip { font-size:14px; font-weight:700; color:var(--muted); }
+.pq .opt.right { border-color:var(--ok); background:color-mix(in srgb,var(--ok) 16%,var(--card)); }
+.pq .opt.wrong { border-color:#d6455d; background:color-mix(in srgb,#d6455d 12%,var(--card)); }
+.pq .opt.dim { opacity:.55; }
+.pq .opt { transition:background .2s, border-color .2s, opacity .2s; }
+.pq-result { align-items:center; text-align:center; justify-content:center; }
+.pq-medal { animation:pqpop .7s cubic-bezier(.2,1.4,.4,1) both; } .pq-medal.gold { filter:drop-shadow(0 0 24px color-mix(in srgb,var(--gold) 70%,transparent)); } .pq-medal.silver { filter:drop-shadow(0 0 18px rgba(200,206,220,.6)); } .pq-medal.bronze { filter:drop-shadow(0 0 16px rgba(205,138,75,.55)); }
+@keyframes pqpop { from { transform:scale(.2) rotate(-40deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:1; } }
+.pq-score { font-size:20px; font-weight:800; margin:0; } .pq-verdict { text-align:left; width:100%; } .pq-verdict p { margin:6px 0 0; color:var(--muted); }
+.pq-result .foot { width:100%; margin-top:auto; padding-top:10px; }
+body.pq-open { overflow:hidden; }
+/* pop quiz card on the finish page, medal beside the streak, history graph */
+.popcard { border:1.5px solid color-mix(in srgb,var(--gold) 70%,var(--line)); background:color-mix(in srgb,var(--gold) 9%,var(--card)); border-radius:16px; padding:12px 14px; text-align:left; display:grid; gap:6px; }
+.popcard b { font-size:16px; } .popcard p { margin:0; font-size:13px; color:var(--muted); }
+.popcard .row2 { display:flex; gap:10px; align-items:center; } .popcard .btn.primary { width:auto; flex:1; padding:9px 14px; }
+.streak .medal { display:inline-block; vertical-align:-3px; margin-left:3px; }
+.day { position:relative; } .day .dm { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:block; line-height:0; }
+.pgraph svg { width:100%; height:auto; display:block; } .pgraph .pg-lbl { font-size:11px; fill:var(--muted); }
+.pgraph .pg-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:6px; } .pgraph .pg-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+.pnext { display:flex; align-items:center; gap:10px; margin-bottom:10px; } .pnext .pbar { flex:1; height:8px; border-radius:6px; background:var(--line); overflow:hidden; } .pnext .pbar i { display:block; height:100%; background:var(--gold); border-radius:6px; }
+/* build 11: brand icon */
+.logo.brandlogo { background:none; box-shadow:none; width:auto; height:auto; border-radius:0; } .logo.brandlogo img { display:block; border-radius:22px; box-shadow:0 8px 28px rgba(13,17,48,.35); }
+#brand-mark img { display:block; border-radius:6px; }

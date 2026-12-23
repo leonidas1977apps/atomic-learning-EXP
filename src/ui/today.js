@@ -4,6 +4,8 @@ import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
 import { startTour } from "./tour.js";
 import { sfx } from "./sound.js";
+import { openPopQuiz } from "./popquiz.js";
+import { QUIZ_LEN, RULE } from "../core/popquiz.js";
 import { catBadge, quickRate, ytId, videoCard, precacheThumbs } from "./components.js";
 import { glossify } from "./gloss.js";
 import { CATEGORIES } from "../core/models.js";
@@ -86,7 +88,8 @@ function build(root, app, ui, sessionId) {
     });
     if (!steps.children.length) mount(steps, session.items.map((it) => stepEls.get(it.id)));
     const st = app.streak(); const done = session.items.filter((x) => x.completionStatus === "completed").length;
-    mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`) : null, h("span", fmtTime(session.totalEstimatedSec)));
+    const medalToday = app.quizzes().filter((q) => q.date === app.today() && q.medal).map((q) => q.medal).sort((a, b) => ["gold", "silver", "bronze"].indexOf(a) - ["gold", "silver", "bronze"].indexOf(b))[0];
+    mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`, medalToday ? h("span.medal", { title: `${medalToday} pop quiz star` }, star(medalToday, 15)) : null) : null, h("span", fmtTime(session.totalEstimatedSec)));
     if (idx === n && !paint.shown) { paint.shown = true; setTimeout(() => finish.querySelector('.cel')?.play?.(), 450); }
     titleEl.textContent = done === n ? "Today's session" : session.theme;      // no stale first-topic title once finished
   }
@@ -169,7 +172,9 @@ function finishPage(app, ui) {
   const ses = app.todaySession(); const doneToday = ses ? ses.items.filter((x) => x.completionStatus === "completed").length : 0;
   return h(".finish-card", celebration(app.state.user?.mascot || "owl", { tier: "session", auto: false, count: doneToday }), h("h2", "Session complete"),
     h("p.lead", `${st.live} day${st.live === 1 ? "" : "s"} in a row. Longest: ${st.longest}.`),
-    next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
+    app.quizDue() ? h(".popcard", h("b", "Pop quiz time!"), h("p", `${QUIZ_LEN} quick questions on your last ${RULE} bites. Optional, about 90 seconds.`),
+      h(".row2", h("button.btn.primary", { type: "button", onclick: () => openPopQuiz(app) }, "Start pop quiz"), h("button.textlink", { type: "button", onclick: (e) => { e.currentTarget.closest(".popcard").remove(); } }, "Not now")))
+    : next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
     h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"),
     h("button.textlink", { type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const s = await app.moreSession(); if (!s) { b.disabled = false; b.textContent = "You've learned everything on offer for now"; } } }, h("span", "Still hungry for more?"), h("span.sep", " › "), h("span", "Next session")));

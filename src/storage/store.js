@@ -9,6 +9,7 @@ export const defaultState = () => ({
   user: null,            // User
   sessions: [],          // LearningSession[] (items embedded)
   completions: [],       // Completion[]
+  quizzes: [],           // pop quiz results: { date, total, correct, medal, verdict, levelBefore, levelAfter, atCount } or { skipped: true, atCount }
   streak: null,          // Streak
   settings: { provider: "offline", model: "", baseUrl: "", apiKey: "", dayOffset: 0 },
 });

@@ -26,8 +26,8 @@ export function mascotSvg(id, cls = "") {
 
 /** Star icon. kind: "gold" (earned) | "silver" (next up) | "faded" (locked). */
 export function star(kind = "silver", size = 24) {
-  const fill = kind === "gold" ? "var(--gold)" : kind === "silver" ? "#c9ced8" : "var(--line)";
-  const stroke = kind === "gold" ? "var(--dk)" : kind === "silver" ? "#7b8494" : "var(--muted)";
+  const fill = kind === "gold" ? "var(--gold)" : kind === "silver" ? "#c9ced8" : kind === "bronze" ? "#cd8a4b" : "var(--line)";
+  const stroke = kind === "gold" ? "var(--dk)" : kind === "silver" ? "#7b8494" : kind === "bronze" ? "#7a4a1d" : "var(--muted)";
   return svg("svg", { viewBox: "0 0 40 40", width: size, height: size, class: `star ${kind}`, "aria-hidden": "true" },
     svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill, stroke, "stroke-width": 2, "stroke-linejoin": "round" }));
 }

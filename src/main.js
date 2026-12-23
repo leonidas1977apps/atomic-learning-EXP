@@ -24,7 +24,7 @@ if (new URLSearchParams(location.search).has("reset")) {
 const store = new Store(); const audience = store.state.user?.audience === "u16" ? "u16" : "adult";
 activatePack(audience);                                           // under-16 users get their own subjects, level names and quiz
 const app = createApp(store, loadSeedTopics(audience));
-function brandMark() { const m = app.state.user?.mascot, el = document.getElementById("brand-mark"); if (el) el.replaceChildren(m ? mascotSvg(m) : "◉"); }
+function brandMark() { const m = app.state.user?.mascot, el = document.getElementById("brand-mark"); if (el) el.replaceChildren(m ? mascotSvg(m) : Object.assign(document.createElement("img"), { src: "icons/icon.svg", alt: "", width: 22, height: 22 })); }
 brandMark(); app.store.subscribe(brandMark);
 const main = document.getElementById("main");
 const views = { today: renderToday, map: renderMap, history: renderHistory };

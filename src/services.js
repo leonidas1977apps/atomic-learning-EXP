@@ -1,4 +1,5 @@
 // Application service layer: orchestrates store + engine + AI. The UI only talks to this object.
+import { quizDue, untilNext, buildQuiz, medalFor, gauge, applyVerdict } from "./core/popquiz.js";
 import { createUser, createStreak, uid } from "./core/models.js";
 import { buildGraph } from "./core/graph.js";
 import { computeLayout } from "./core/layout.js";
@@ -33,7 +34,7 @@ export function createApp(store, topics) {
       if (store.state.user && store.state.user.audience === a) return;
       app.loadPack(a);
       // the two ages have different lessons, so progress starts fresh (name, buddy and streak record are kept)
-      store.update((s) => { const u = s.user; if (!u) return; u.audience = a; s.sessions = []; s.completions = []; u.level = defaultLevel(Object.keys(CATEGORIES)); u.preferredCategories = []; u.preferences.categories = [];
+      store.update((s) => { const u = s.user; if (!u) return; u.audience = a; s.sessions = []; s.completions = []; s.quizzes = []; u.level = defaultLevel(Object.keys(CATEGORIES)); u.preferredCategories = []; u.preferences.categories = [];
         u.interestWeights = Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, 0.6])); });
     },
     /** Manually override placement (all categories). */
@@ -112,6 +113,21 @@ export function createApp(store, topics) {
       s.streak = recordCompletionDay(s.streak, date); s.user.learningStreak = s.streak.current;
     },
 
+    /** Pop quiz (rule of 9). */
+    quizDue: () => quizDue(store.state),
+    bitesUntilQuiz: () => untilNext(store.state),
+    buildQuiz: () => buildQuiz(store.state, app.graph, app.today()),
+    /** Record a finished quiz: medal, level verdict (applied to the subjects asked about) and a marker so the next one is 9 bites away. */
+    finishQuiz(questions, correct) {
+      const total = questions.length, cats = [...new Set(questions.map((q) => q.category))], medal = medalFor(correct), verdict = gauge(correct, total);
+      let res; store.update((s) => { (s.quizzes ||= []);
+        const before = s.user.level.overall; res = applyVerdict(s.user.level, verdict, cats, LEVEL_NAMES);
+        s.quizzes.push({ id: uid("quiz"), date: app.today(), total, correct, medal: medal?.kind || null, verdict, levelBefore: before, levelAfter: s.user.level.overall, categories: cats, atCount: s.completions.length }); });
+      return { medal: medal?.kind || null, verdict, ...res };
+    },
+    /** Skipped: no penalty, no medal; the next quiz is due after 9 more bites. */
+    skipQuiz() { store.update((s) => { (s.quizzes ||= []).push({ id: uid("quiz"), date: app.today(), skipped: true, atCount: s.completions.length }); }); },
+    quizzes: () => store.state.quizzes || [],
     progress: () => buildProgress(store.state.completions),
     streak: () => ({ ...store.state.streak, live: liveStreak(store.state.streak, app.today()) }),
     context() {
