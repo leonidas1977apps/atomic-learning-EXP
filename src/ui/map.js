@@ -37,7 +37,7 @@ export function renderMap(root, app, ui) {
   for (const n of visible) {
     const t = app.graph.byId.get(n.topicId); const color = CATEGORIES[t.category].color;
     const r = (n.branchDepth === 0 ? 10 : n.branchDepth === 1 ? 8 : 6.5) + (n.state === "learned" || n.state === "review" ? 1.5 : 0);
-    const text = svg("text", { class: `lbl ${n.state === "suggested" || n.branchDepth === 0 && n.state !== "locked" ? "" : "faint"}`, y: r + 13 }, t.title);
+    const text = svg("text", { class: `lbl ${n.state === "suggested" || n.branchDepth === 0 && (mode === "all" || n.state !== "locked") ? "" : "faint"}`, y: r + 13 }, t.title);
     labels.push({ n, text, el: text, dy: r + 13, pri: (PRI[n.state] || 0) + (active.has(n.topicId) ? 1 : 0) + (n.branchDepth === 0 ? 0.5 : 0) });
     nodeLayer.append(svg("g", { class: `node ${n.state} ${active.has(n.topicId) ? "active" : ""}`, transform: `translate(${n.positionX},${n.positionY})`, style: `--c:${color}`,
       onclick: () => ui.openTopic(n.topicId) },
@@ -108,8 +108,7 @@ export function renderMap(root, app, ui) {
   const upd = () => { wrap.classList.toggle("can-left", chipsEl.scrollLeft > 4); wrap.classList.toggle("can-right", chipsEl.scrollLeft + chipsEl.clientWidth < chipsEl.scrollWidth - 4); };
   chipsEl.addEventListener("scroll", upd, { passive: true });
   const next = ms.suggestions.length && h(".next", h("span.hint", stats ? `${stats} learned · Up next` : "Start here"), wrap);
-  const legend = h(".legend", [["learned", "Learned"], ["review", "To revisit"], ["suggested", "Up next"], ["frontier", "Nearby"]].map(([c, l]) => h("span", h("i", { class: "k " + c }), l)),
-    h("span.tip", "Tap a dot to open it"));
+  const legend = h(".legend", [["learned", "Learned"], ["review", "To revisit"], ["suggested", "Up next"], ["frontier", "Nearby"], ["dash", "Linked"]].map(([c, l]) => h("span", h("i", { class: "k " + c }), l)));
   mount(root, h(".mapwrap", ctrl, root$, h(".map-foot", next, legend)));
   requestAnimationFrame(upd);
   requestAnimationFrame(() => { if (needsFit) { fit(); needsFit = false; } else apply(); });

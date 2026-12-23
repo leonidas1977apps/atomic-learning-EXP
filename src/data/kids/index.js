@@ -9,14 +9,14 @@ import * as past from "./past.js";
 import * as life from "./life.js";
 
 export const KIDS_CATEGORIES = {
-  maths:   { label: "Numbers & patterns", color: "#f97316" },
-  nature:  { label: "Animals & nature",   color: "#22a559" },
-  science: { label: "Science lab",        color: "#3b82f6" },
-  space:   { label: "Earth & space",      color: "#6366f1" },
-  tech:    { label: "Tech & coding",      color: "#06b6d4" },
-  words:   { label: "Words & stories",    color: "#14b8a6" },
-  past:    { label: "Past & people",      color: "#8b5cf6" },
-  life:    { label: "Life skills",        color: "#ec4899" },
+  maths:   { label: "Numbers & Patterns", color: "#f97316" },
+  nature:  { label: "Animals & Nature",   color: "#22a559" },
+  science: { label: "Science Lab",        color: "#3b82f6" },
+  space:   { label: "Earth & Space",      color: "#6366f1" },
+  tech:    { label: "Tech & Coding",      color: "#06b6d4" },
+  words:   { label: "Words & Stories",    color: "#14b8a6" },
+  past:    { label: "Past & People",      color: "#8b5cf6" },
+  life:    { label: "Life Skills",        color: "#ec4899" },
 };
 // Working names; to be tested with the focus group.
 export const KIDS_LEVEL_NAMES = { 1: "Explorer", 2: "Trailblazer", 3: "Superstar" };

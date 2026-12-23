@@ -35,6 +35,7 @@ export function videoCard({ url, title, meta }) {
     frame.addEventListener("load", () => { frame.classList.add("ready"); setTimeout(() => cover.remove(), 250); });
     // the thumbnail stays underneath until the player has loaded, so there is never a black box
     mount(thumb, h("img.under", { src: thumbUrl(id), alt: "", width: 480, height: 270 }), frame, cover);
+    setTimeout(() => { if (cover.isConnected) cover.replaceChildren(h("a", { href: `https://www.youtube.com/watch?v=${id}`, target: "_blank", rel: "noopener noreferrer" }, "Taking a while? Open on YouTube ↗")); }, 6000);
   }
   return h(".video-card", thumb,
     h(".vc-info", h("b", title), h("span.muted", meta?.channel ? `${meta.channel} · ` : "", h("a", { href: `https://www.youtube.com/watch?v=${id}`, target: "_blank", rel: "noopener noreferrer" }, "Open on YouTube ↗"))));

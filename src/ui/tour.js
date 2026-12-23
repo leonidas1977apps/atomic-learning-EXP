@@ -8,11 +8,9 @@ const LIVE = ".slide:not([inert])";
 
 const stepsFor = (kids) => [
   { sel: () => first(".steps"), title: kids ? "Your stars for today" : "Today's bites", text: kids ? "You get up to 3 tiny lessons a day. Each one wins you a star!" : "Up to three short bites a day. Each one you learn earns a star." },
-  { sel: () => first(`${LIVE} .plain`, `${LIVE} .insight`), title: kids ? "Short and simple" : "Short and plain", text: kids ? "Every bite explains one idea in easy words. It takes less than a minute." : "Every bite explains one idea in everyday words. Under a minute to read." },
   { sel: () => first(`${LIVE} .slide-bar .btn.primary`), title: "Tap when you've got it", text: kids ? "Press this when you understand. You get your star and the next bite opens." : "Mark it as learned to earn the star and unlock the next bite." },
   { sel: () => first('nav [data-tab="map"]'), title: kids ? "Your map" : "Your knowledge map", text: kids ? "Every bite you learn adds a dot. They join up into a big map." : "Each bite you learn becomes a dot. Topics link up and your map grows." },
   { sel: () => first('nav [data-tab="history"]'), title: kids ? "Streaks and history" : "Streaks and history", text: kids ? "Come back every day to grow your streak and see all you have learned." : "Come back daily to build your streak and look back at everything you've learned." },
-  { sel: () => first("#gear"), title: "Make it yours", text: kids ? "Change your buddy, your level, or the look of the app here." : "Swap your buddy, change your level, or switch between light and dark." },
 ];
 
 /** Freeze the screen: an invisible full-screen shield swallows every touch/scroll, and the lesson stops any momentum scroll. */
@@ -35,7 +33,7 @@ export async function startTourWhenReady(app, onDone = () => {}) {
     await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
     const t0 = Date.now(); document.body.classList.remove("hdr-compact", "nav-open");
     while (Date.now() - t0 < 4000 && !(ready() && [...document.images].every((i) => i.complete))) await new Promise((r) => setTimeout(r, 120));
-    await frame(); await frame(); await new Promise((r) => setTimeout(r, 450));   // let slide / star animations finish
+    await frame(); await frame(); await new Promise((r) => setTimeout(r, 250));   // let slide / star animations finish
     if (!ready() || !document.querySelector(".slide.bite") || app.state.user?.toured) { unlockScreen(); return; }
     startTour(app, onDone);
   } catch { unlockScreen(); }

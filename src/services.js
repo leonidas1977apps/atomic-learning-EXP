@@ -130,9 +130,17 @@ export function createApp(store, topics) {
     finishQuiz(questions, correct) {
       const total = questions.length, cats = [...new Set(questions.map((q) => q.category))], medal = medalFor(correct), verdict = gauge(correct, total);
       let res; store.update((s) => { (s.quizzes ||= []);
-        const before = s.user.level.overall; res = applyVerdict(s.user.level, verdict, cats, LEVEL_NAMES);
+        // moving UP is applied; stepping DOWN is only suggested (the learner chooses: see stepDown)
+        const before = s.user.level.overall;
+        res = verdict === "down" ? { moved: [], after: {}, before, afterOverall: before, canStepDown: cats.some((c) => (s.user.level.categories[c] ?? before) > 1) } : applyVerdict(s.user.level, verdict, cats, LEVEL_NAMES);
         s.quizzes.push({ id: uid("quiz"), date: app.today(), total, correct, medal: medal?.kind || null, verdict, levelBefore: before, levelAfter: s.user.level.overall, moved: res.moved, categories: cats, atCount: s.completions.length }); });
-      return { medal: medal?.kind || null, verdict, ...res };
+      return { medal: medal?.kind || null, verdict, cats, ...res };
+    },
+    /** The learner accepted the suggestion after a hard quiz: ease every subject asked about back one level. */
+    stepDown(cats) {
+      let res; store.update((s) => { res = applyVerdict(s.user.level, "down", cats, LEVEL_NAMES); const q = (s.quizzes || []).at(-1);
+        if (q && !q.skipped) { q.levelAfter = s.user.level.overall; q.moved = res.moved; q.steppedDown = true; } });
+      return res;
     },
     /** Skipped: no penalty, no medal; the next quiz is due after 9 more bites. */
     skipQuiz() { store.update((s) => { (s.quizzes ||= []).push({ id: uid("quiz"), date: app.today(), skipped: true, atCount: s.completions.length }); }); },

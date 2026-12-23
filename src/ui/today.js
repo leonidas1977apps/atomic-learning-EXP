@@ -91,9 +91,10 @@ function build(root, app, ui, sessionId) {
     if (!steps.children.length) mount(steps, session.items.map((it) => stepEls.get(it.id)));
     const st = app.streak(); const done = session.items.filter((x) => x.completionStatus === "completed").length;
     const medalToday = app.quizzes().filter((q) => q.date === app.today() && q.medal).map((q) => q.medal).sort((a, b) => ["gold", "silver", "bronze"].indexOf(a) - ["gold", "silver", "bronze"].indexOf(b))[0];
-    mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`, medalToday ? h("span.medal", { title: `${medalToday} pop quiz star` }, star(medalToday, 15)) : null) : null, h("span", fmtTime(session.totalEstimatedSec)));
+    mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`, medalToday ? h("span.medal", { title: `${medalToday} replay star` }, star(medalToday, 15)) : null) : null, h("span", fmtTime(session.totalEstimatedSec)));
     if (idx === n && !paint.shown) { paint.shown = true; setTimeout(() => finish.querySelector('.cel')?.play?.(), 450); }
-    titleEl.textContent = done === n ? "Today's session" : session.theme;      // no stale first-topic title once finished
+    const shown = session.items[Math.min(idx, n - 1)], st0 = shown && app.graph.byId.get(shown.topicId);   // header always names the bite on screen
+    titleEl.textContent = done === n || idx === n ? "Today's session" : st0 ? `${CATEGORIES[st0.category].label} · ${st0.title}` : session.theme;
   }
   function refresh() {
     const session = cur();
@@ -139,10 +140,10 @@ function makeSlide(app, ui, sessionId, it0, i, n, go) {
   const draw = (it) => {
     const vid = ytId(it.videoUrl); const seen = new Set();
     const plainText = it.plain || topic.lesson.plain;
-    const insight = h("p.insight", glossify(it.coreInsight, seen));
+    const insight = h("p.insight" + (level <= 1 ? ".sub" : ""), glossify(it.coreInsight, seen));
     const plain = plainText && h(".plain", h("b", "In plain terms"), h("p", plainText));
     mount(scroll,
-      h(".row", catBadge(topic.category), it.kind === "review" && h("span.tag.review", "Review"), it.source === "ai" && h("span.tag", "AI")),
+      h(".row", catBadge(topic.category), it.kind === "review" && h("span.tag.review", "Quick revisit"), it.source === "ai" && h("span.tag", "AI")),
       h("h2.title", topic.title),
       it.connection && h(".link", { onclick: () => it.connection.topicId && it.connection.topicId !== topic.id && ui.openTopic(it.connection.topicId) }, "↳ ", it.connection.text),
       level <= 1 ? [plain, insight] : [insight, plain],
@@ -174,8 +175,9 @@ function finishPage(app, ui) {
   const ses = app.todaySession(); const doneToday = ses ? ses.items.filter((x) => x.completionStatus === "completed").length : 0;
   return h(".finish-card", celebration(app.state.user?.mascot || "owl", { tier: "session", auto: false, count: doneToday }), h("h2", "Session complete"),
     h("p.lead", `${st.live} day${st.live === 1 ? "" : "s"} in a row. Longest: ${st.longest}.`),
-    app.quizDue() ? h(".popcard", h("b", "Pop quiz time!"), h("p", `${QUIZ_LEN} quick questions on your last ${RULE} bites. Optional, about 90 seconds.`),
-      h(".row2", h("button.btn.primary", { type: "button", onclick: () => openPopQuiz(app) }, "Start pop quiz"), h("button.textlink", { type: "button", onclick: (e) => { e.currentTarget.closest(".popcard").remove(); } }, "Not now")))
+    (() => { const left = 7 - (st.live % 7); return h("p.trophy-hint", left === 7 ? "Trophy earned! Come back tomorrow to start the next one." : `Come back tomorrow: ${left} more day${left === 1 ? "" : "s"} to your ${st.live >= 7 ? "next" : "first"} trophy.`); })(),
+    app.quizDue() ? h(".popcard", h("b", "Replay time!"), h("p", `See how much stayed with you from your last ${RULE} bites. ${QUIZ_LEN} quick questions, skip any time.`),
+      h(".row2", h("button.btn.primary", { type: "button", onclick: () => openPopQuiz(app) }, "Start replay"), h("button.textlink", { type: "button", onclick: (e) => { e.currentTarget.closest(".popcard").remove(); } }, "Not now")))
     : next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
       h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
     h("button.btn.primary", { onclick: () => { setMapMode("mine"); ui.go("map"); } }, "See your knowledge map"),

@@ -35,8 +35,8 @@ export function openTopicSheet(app, topicId, ui) {
         : h("a.video", { href: videoSearchUrl(t.title), target: "_blank", rel: "noopener" }, "▶ Search YouTube for this topic"),
       slot,
       group("Before this", rel.prerequisites), group("Part of", rel.parent ? [rel.parent] : []),
-      group("Deeper topics", rel.children), group("Similar topics", rel.siblings), group("Related", rel.related),
-      p && h(".group", h("h4", "Next review"), h("p.muted", `${isDue(p, app.today()) ? "Due now" : `In about ${Math.max(0, p.dueDate - dayIndex(app.today()))} day(s)`} · interval ${p.interval} day(s) · ladder ${INTERVALS.join("/")}`)),
+      group("Go deeper", rel.children), group("Similar topics", rel.siblings), group("Related", rel.related),
+      p && h(".group", h("h4", "Next review"), h("p.muted", (() => { const d = Math.max(0, p.dueDate - dayIndex(app.today())); return isDue(p, app.today()) ? "Ready to review now." : d <= 1 ? "Come back tomorrow to review this." : `Come back in about ${d} days to review this.`; })())),
       mine.length ? h(".group", h("h4", "Your completions"), mine.map((c) => h(".hist", h("span", fmtDate(c.date)), h("span.muted", ["", "Shaky", "Got it", "Solid"][c.confidenceRating]), c.notes && h("em", `“${c.notes}”`)))) : null);
     body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");   // soft 300ms cross-fade when navigating inside the sheet
     body.closest(".sheet-scroll")?.scrollTo(0, 0);

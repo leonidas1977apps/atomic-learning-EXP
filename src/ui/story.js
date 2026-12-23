@@ -73,7 +73,7 @@ export function storyStep(go) {
   const speaker = (on) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
   // sound is on by default; the hint doubles as the mute control
   const hint = h("button.story-hint", { type: "button", onclick: (e) => { e.stopPropagation(); const on = !isSoundOn(); setSoundOn(on); if (on) { jingle.unlock(); played = i; jingle.playBar(i); } paintSnd(); } });
-  const paintSnd = () => { const on = isSoundOn(); hint.textContent = !on ? "Sound off · tap here for sound" : jingle.ready ? "Sound on · tap here to mute" : "Tap the screen to start the music"; };
+  const paintSnd = () => { const on = isSoundOn(); hint.textContent = !on ? "Sound off · tap here for sound" : "Sound on · tap here to mute"; };
   const bar = () => { if (isSoundOn() && jingle.ready) { played = i; jingle.playBar(i); } paintSnd(); };
   // sound is on by default. Browsers only allow it after a tap, so we try silently first; if that is blocked, the first tap on the story
   // only starts the music (it does not skip a scene) and the music joins in at the current scene.

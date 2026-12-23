@@ -595,3 +595,37 @@ body.pq-open { overflow:hidden; }
 /* build 20: Material map controls */
 .zoom .icon { width:40px; height:40px; display:grid; place-items:center; padding:0; color:var(--ink); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.2); }
 .zoom .icon svg { width:24px; height:24px; display:block; }
+/* build 22 (A): tour settles fast, Reset is a quiet text button, beginners' technical headline is secondary */
+.tour-card { transition:none !important; } .tour-card.pop { animation:none; }
+.tour-hole, .tour-line { transition-duration:.15s !important; } .tour { transition-duration:.15s; }
+.reset-btn { color:var(--muted) !important; border-color:transparent !important; background:transparent !important; font-weight:600; font-size:13px; }
+.insight.sub { font-size:14px; color:var(--muted); }
+/* build 22 (B/C) */
+.mapwrap { display:flex; flex-direction:column; }
+.map-ctrl { position:static !important; flex:none; padding:8px 10px; background:var(--bg); }
+svg.map { flex:1; min-height:0; height:auto !important; }
+.k.dash { width:14px; height:0; border-radius:0; background:none; border-top:2px dashed #888; }
+.legend { gap:10px; flex-wrap:wrap; right:8px; }
+.picks { padding-bottom:84px; }
+.qmeta { flex-wrap:nowrap; gap:8px; } .qmeta .badge { white-space:nowrap; } .qmeta .muted { white-space:nowrap; }
+.trophy-hint { margin:-4px 0 10px; font-size:14px; font-weight:700; color:var(--gold); text-align:center; }
+.hrow .chev { color:var(--muted); font-size:20px; line-height:1; margin-left:6px; }
+.video-card .loading a { color:var(--accent); font-weight:700; }
+.intro-buddy svg { width:110px; height:110px; display:block; margin:0 auto 4px; }
+.slide .facts li { flex-wrap:wrap; } .slide .facts li > span { flex:1; min-width:0; } .slide .facts li > .gl-note { flex:1 0 100%; margin-left:0; }
+.close { background:var(--card); box-shadow:0 1px 5px rgba(0,0,0,.25); }
+.welcome .brand-name, .welcome .tagline, .welcome .lead { animation-delay:.05s; }
+.welcome .points li { animation-delay:calc(.3s + var(--i) * .3s); }
+.welcome .foot.reveal { animation-delay:calc(.3s + var(--n) * .3s + .2s); }
+.welcome.fast *, .welcome.fast .foot.reveal { animation-duration:.01s !important; animation-delay:0s !important; }
+.trophy-hint { color:var(--ink); }
+/* build 23: pop quiz review */
+.pq-result { justify-content:flex-start; }
+.pq-review { width:100%; text-align:left; display:grid; gap:10px; } .pq-review h3 { margin:0; }
+.pq-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+.pq-mark { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; background:var(--ok); } .pq-row.bad .pq-mark { background:#d6455d; }
+.pq-info { flex:1; min-width:0; display:grid; gap:2px; } .pq-info b { font-size:15px; }
+.pq-re { flex:none; width:auto; padding:7px 12px; font-size:13px; }
+.pq-verdict .row2 { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; } .pq-verdict .row2 .btn { width:auto; flex:1; padding:9px 12px; font-size:14px; }
+body.pq-open #sheet { z-index:95; }
+.pq-strap { margin-left:10px; }

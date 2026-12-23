@@ -1,12 +1,12 @@
-// The "rule of 9": after every 9 bites learned, an optional 6-question pop quiz checks how well the last bites stuck.
+// The "rule of 9": after every 9 bites learned, an optional 6-question replay checks how well the last bites stuck.
 // Pure logic (no DOM). Questions are built from the lessons the learner just met, so the quiz works for every subject and both age packs.
 import { seededRng } from "./dates.js";
 
-export const RULE = 9;          // bites between pop quizzes (3 normal sessions)
+export const RULE = 9;          // bites between replays (3 normal sessions)
 export const QUIZ_LEN = 6;      // questions per quiz: ~90 seconds; enough to separate 6/6, 5/6, 4/6 and weak scores without feeling like an exam
 export const MEDALS = [{ min: 6, kind: "gold", label: "Gold" }, { min: 5, kind: "silver", label: "Silver" }, { min: 4, kind: "bronze", label: "Bronze" }];
 
-/** Bites learned since the last pop quiz (taken or skipped). */
+/** Bites learned since the last replay (taken or skipped). */
 export const biteCount = (state) => state.completions.length - ((state.quizzes || []).at(-1)?.atCount ?? 0);
 /** Quiz is due once 9 bites are in AND today's session is finished, so it never interrupts a session. */
 export const quizDue = (state) => !!state.user && biteCount(state) >= RULE;

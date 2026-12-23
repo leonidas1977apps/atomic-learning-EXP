@@ -17,7 +17,7 @@ export function resetOnboarding() { Object.assign(flow, { step: "story", audienc
 export function renderOnboarding(root, app) {
   const go = (step) => { flow.step = step; draw(); root.scrollTo?.(0, 0); };
   const draw = () => {
-    const dots = (flow.step === "story" || flow.step === "welcome" || flow.step === "quiz") ? null : h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
+    const dots = (flow.step === "story" || flow.step === "welcome" || flow.step === "quiz" || flow.step === "result") ? null : h(".dots", STEPS.map((s, i) => h("i", { class: STEPS.indexOf(flow.step) >= i ? "on" : "" })));
     const body = { story: storyStep, welcome, audience, profile, mascot, quiz, result }[flow.step](go, app, draw);
     mount(root, h(".onb", dots, body));
   };
@@ -27,7 +27,7 @@ export function renderOnboarding(root, app) {
 function welcome(go) {
   const pts = [["Up to 3 topics a day", "Each one takes under a minute to read."], ["Built on what you know", "Every lesson connects to something you've already learned."],
     ["A map that grows", "Watch your knowledge branch out over time."], ["Rewards that stack up", "Earn stars, medals and a new trophy for every 7 days in a row.", "rewards"]];
-  return h(".onb-body.center.welcome",
+  return h(".onb-body.center.welcome", { onclick: (e) => e.currentTarget.classList.add("fast") },
     h(".logo.brandlogo", h("img", { src: "icons/icon.svg", alt: "", width: 110, height: 110 })),
     h("h1.brand-name", "Atomic"),
     h("h2.tagline", "Learn something real in 3 minutes a day"),
@@ -92,6 +92,7 @@ function quiz(go, app, draw) {
   const st = flow.placement;
   if (flow.intro) {
     return h(".onb-body.center",
+      h(".intro-buddy", mascotSvg(flow.mascot || "owl")),
       h("h1", "A quick starting-point check"),
       h("p.lead", `${st.queue.length} short topic${st.queue.length > 1 ? "s" : ""}, up to 3 questions each, about 2 minutes. It's not a test: we use it to begin at the right level and build up from foundations.`),
       h("p.muted", "Not sure? Just tap “I'm not sure”. That's useful information too."),
@@ -101,12 +102,12 @@ function quiz(go, app, draw) {
   if (isDone(st)) { flow.level = buildLevel(st, Object.keys(CATEGORIES)); queueMicrotask(() => go("result")); return h(".onb-body.center", h("p.muted", "Working out your level…")); }
   const q = currentQuestion(st);
   const opts = shuffle(q.options.map((text, i) => ({ text, ok: i === q.answer })));
-  const pick = (ok) => { flow.placement = answer(flow.placement, ok); draw(); };
+  const pick = (ok) => { document.activeElement?.blur?.(); flow.placement = answer(flow.placement, ok); draw(); };
   const cat = CATEGORIES[q.category];
   const topics = st.total / 3, topicNo = topics - st.queue.length + 1;      // "Topic 2 of 4 · Question 1 of 3": always clear where you are
   return h(".onb-body",
     h(".qprog", h("i", { style: { width: `${Math.round((topicNo - 1 + (st.difficulty - 1) / 3) / topics * 100)}%` } })),
-    h(".qmeta", h("span.badge", { style: { "--c": cat.color } }, cat.label), h("span.muted", `Topic ${topicNo} of ${topics} · up to 3 questions`)),
+    h(".qmeta", h("span.badge", { style: { "--c": cat.color } }, cat.label), h("span.muted", `Topic ${topicNo} of ${topics}`)),
     h("h2.q", q.q),
     h(".options", opts.map((o) => h("button.opt", { onclick: () => pick(o.ok) }, o.text))),
     h("button.btn.ghost", { onclick: () => pick(false) }, "I'm not sure"));
@@ -129,7 +130,7 @@ function result(go, app) {
     h("p.kicker", "Your starting level"), heading,
     lead,
     h(".card.lv", rows),
-    h("p.muted.small", "Too easy or too hard? Tap a level to change it. You can also change it later in Settings."),
+    h("p.muted.small", "This is a first guess from a few questions. Too easy or too hard? Tap a level to change it, or change it later in Settings."),
     h(".foot", h("button.btn.primary", { onclick: () => { const n = flow.name.trim(); const cats = [...flow.picked]; app.onboard(n, cats, lv, flow.audience || "adult", flow.mascot || "owl"); } }, "Start my first session")));
 }
 

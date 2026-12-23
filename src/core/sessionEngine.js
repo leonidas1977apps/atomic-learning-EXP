@@ -33,8 +33,8 @@ export function pickTopics(ctx, size) {
     const c = best((x) => x.kind === "new") || best((x) => x.kind === "review" && x.due);
     if (!c) break; take(c);
   }
-  // order: review first, then new topics in pick order
-  return [...picked.filter((c) => c.kind === "review"), ...picked.filter((c) => c.kind === "new")];
+  // order: something new first (a repeat as the opening bite felt like homework), a quick revisit last
+  return [...picked.filter((c) => c.kind === "new"), ...picked.filter((c) => c.kind === "review")];
 }
 
 const LINK_TEXT = {
