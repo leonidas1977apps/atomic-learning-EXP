@@ -32,7 +32,8 @@ export function star(kind = "silver", size = 24) {
     svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill, stroke, "stroke-width": 2, "stroke-linejoin": "round" }));
 }
 
-const SPARKS = [[-17, -3, .7], [16, -9, .82], [3, 15, .94]];
+const SPARKS = [[-50, -8, 1.2], [48, -20, 1.35], [-38, 36, 1.5], [44, 34, 1.62], [0, -46, 1.45]];
+const BITS = [[-46, 120, 1.15], [-28, 96, 1.3], [-10, 130, 1.22], [12, 104, 1.4], [30, 126, 1.28], [48, 92, 1.5], [-38, 70, 1.6], [40, 66, 1.65]];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Mascot with a star above its head that pops in, then shines. tier "session" adds confetti. */
@@ -44,6 +45,8 @@ export function celebration(id, { tier = "session", message = "", auto = true } 
   win.append(mascotSvg(id, "cel-hero"), starEl);
   SPARKS.forEach(([x, y, d]) => win.append(svg("svg", { viewBox: "0 0 20 20", class: "cel-spark", "aria-hidden": "true", style: { "--sx": x + "px", "--sy": y + "px", "--sd": d + "s" } },
     svg("path", { d: "M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z", fill: "currentColor" }))));
+  if (tier === "session") BITS.forEach(([x, y, d], i) => win.append(svg("svg", { viewBox: "0 0 40 40", class: "cel-bit", "aria-hidden": "true", style: { "--bx": x + "px", "--by": y + "px", "--bd": d + "s" } },
+    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: i % 2 ? "var(--gold)" : "var(--accent)" }))));
   if (tier === "session") {
     const cols = ["var(--accent)", "var(--ok)", "var(--gold)", "var(--c3)", "var(--c4)"], n = 18;
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, dist = 70 + (i % 3) * 26;

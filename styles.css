@@ -366,3 +366,24 @@ ul.terms { margin:8px 0 0; padding-left:18px; font-size:14px; color:var(--muted)
 .mp.hop .mascot { animation:hop .7s cubic-bezier(.3,1.6,.5,1); }
 .cur-mascot { display:flex; align-items:center; gap:10px; }
 @media (prefers-reduced-motion: reduce) { .step.pop .star, .mp.hop .mascot { animation:none; } }
+/* EXP build 5.1: bigger, more rewarding star animations */
+.step.pop { position:relative; z-index:6; }
+.step.pop .star { animation:starlock 1.25s cubic-bezier(.2,.7,.3,1) both, lockglow 1.1s .95s ease-in-out; }
+@keyframes starlock { 0%{opacity:0; transform:scale(3.4) rotate(-220deg)} 12%{opacity:1; transform:scale(3) rotate(-160deg)} 62%{transform:scale(.78) rotate(360deg)} 80%{transform:scale(1.28) rotate(360deg)} 100%{transform:scale(1) rotate(360deg)} }
+@keyframes lockglow { 0%,100%{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--gold) 70%,transparent))} 45%{filter:drop-shadow(0 0 16px var(--gold)) brightness(1.45)} }
+.cel { height:206px; max-width:320px; margin-top:84px; }
+.cel-hero { width:112px; }
+.cel-star { top:0; width:48px; height:48px; margin-left:-24px; }
+.cel-spark { width:18px; height:18px; margin:-9px 0 0 -9px; top:24px; }
+.cel.go .cel-star { animation:starbig 1.5s cubic-bezier(.2,.7,.3,1) forwards, shine 1.1s 1.3s ease-in-out 2; }
+@keyframes starbig { 0%{opacity:0; transform:scale(4.2) rotate(-300deg)} 12%{opacity:1} 55%{transform:scale(.7) rotate(540deg)} 72%{transform:scale(1.25) rotate(720deg)} 86%{transform:scale(.95) rotate(720deg)} 100%{opacity:1; transform:scale(1) rotate(720deg)} }
+.cel-bit { position:absolute; left:50%; top:24px; width:9px; height:9px; margin:-4px 0 0 -4px; opacity:0; color:var(--gold); pointer-events:none; }
+.cel.go .cel-bit { animation:bitfall 1.5s var(--bd,1s) ease-in forwards; }
+@keyframes bitfall { 0%{opacity:0; transform:translate(0,0) scale(.4) rotate(0)} 12%{opacity:1; transform:translate(calc(var(--bx)*.4),-6px) scale(1.1) rotate(60deg)} 100%{opacity:0; transform:translate(var(--bx),var(--by)) scale(.5) rotate(300deg)} }
+.cel.still .cel-star { transform:none; }
+@media (prefers-reduced-motion: reduce) { .step.pop .star { animation:none; } .cel-bit { display:none; } }
+/* build 5.1b: larger final star */
+.cel { height:236px; margin-top:96px; }
+.cel-star { width:68px; height:68px; margin-left:-34px; }
+.cel-spark { top:34px; width:22px; height:22px; margin:-11px 0 0 -11px; }
+.cel-bit { top:34px; width:11px; height:11px; }
