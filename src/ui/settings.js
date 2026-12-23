@@ -2,6 +2,7 @@ import { h } from "./dom.js";
 import { openSheet, closeSheet } from "./sheet.js";
 import { CATEGORIES } from "../core/models.js";
 import { isSoundOn, setSoundOn } from "./sound.js";
+import { VERSION } from "../version.js";
 import { LEVEL_NAMES } from "../core/placement.js";
 import { PROVIDERS } from "../ai/providers.js";
 import { MASCOTS, mascotSvg } from "./mascots.js";
@@ -38,6 +39,7 @@ export function openSettings(app) {
     h("details.advanced", h("summary", "Advanced"),
       getAudience() === "u16" ? null : [h("h4", "Lesson writer"), h("p.muted", "Offline uses the built-in lessons. Pick an LLM to have it rewrite each day's session with your learning history in the prompt."),
         provider, model, url, key],
+      h("h4", "Version"), h("p.muted", VERSION),
       h("h4", "Developer"), h(".row.wrap",
         h("button.btn", { onclick: () => { app.advanceDay(); close(); } }, "Simulate next day"),
         h("button.btn", { onclick: () => { const a = h("a", { href: "data:application/json," + encodeURIComponent(app.store.export()), download: "atomic-learning.json" }); a.click(); } }, "Export data")))));

@@ -40,11 +40,12 @@ export function gauge(correct, total = QUIZ_LEN) {
   const r = correct / total; return r >= 5 / 6 - 1e-9 ? "up" : r <= 2 / 6 + 1e-9 ? "down" : "same";
 }
 
-/** Apply a verdict to a User.level object (mutates). Returns {changed, before, after} using the overall level. */
+/** Apply a verdict to a User.level object (mutates). Moves every asked subject one level (kept within 1..3).
+ *  Returns {moved: subjects whose level changed, after: {subject: newLevel}, before, afterOverall}. */
 export function applyVerdict(level, verdict, categories, names) {
-  const before = level.overall; if (verdict === "same") return { changed: false, before, after: before };
-  const d = verdict === "up" ? 1 : -1;
-  for (const c of categories) level.categories[c] = Math.max(1, Math.min(3, (level.categories[c] ?? before) + d));
+  const before = level.overall, moved = [], after = {};
+  const d = verdict === "up" ? 1 : verdict === "down" ? -1 : 0;
+  for (const c of categories) { const was = level.categories[c] ?? before, now = Math.max(1, Math.min(3, was + d)); level.categories[c] = now; after[c] = now; if (now !== was) moved.push(c); }
   const vals = Object.values(level.categories); level.overall = Math.max(1, Math.min(3, Math.round(vals.reduce((a, v) => a + v, 0) / vals.length - 1e-9))); level.name = names[level.overall];
-  return { changed: level.overall !== before || categories.length > 0, before, after: level.overall };
+  return { moved, after, before, afterOverall: level.overall };
 }

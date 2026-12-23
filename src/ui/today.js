@@ -5,6 +5,7 @@ import { star, starBurst, celebration } from "./mascots.js";
 import { startTourWhenReady } from "./tour.js";
 import { sfx } from "./sound.js";
 import { openPopQuiz } from "./popquiz.js";
+import { openTrophy } from "./trophy-ui.js";
 import { QUIZ_LEN, RULE } from "../core/popquiz.js";
 import { catBadge, quickRate, ytId, videoCard, precacheThumbs } from "./components.js";
 import { glossify } from "./gloss.js";
@@ -65,7 +66,7 @@ function build(root, app, ui, sessionId) {
     idx = i; paint(); (i === n ? finish : slides[i].scroll).scrollTo?.(0, 0);
   }
   function paint() {
-    if (idx !== lastIdx) { lastIdx = idx; setCompact(false); if (idx === n) setTimeout(() => sfx.finish(app.todaySession()?.items.filter((x) => x.completionStatus === "completed").length || 3), 450); }
+    if (idx !== lastIdx) { lastIdx = idx; setCompact(false); if (idx === n) { setTimeout(() => sfx.finish(app.todaySession()?.items.filter((x) => x.completionStatus === "completed").length || 3), 450); const tr = app.unseenTrophy(); if (tr) setTimeout(() => { if (document.body.classList.contains("on-finish")) openTrophy(app, tr); }, 3200); } }
     document.body.classList.toggle("on-finish", idx === n);   // finish page goes full-screen: no header, no tab bar
     if (idx !== n) document.body.classList.remove("nav-open");
     track.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;   // GPU-composited: only transform + opacity animate

@@ -1,7 +1,8 @@
-// Animated intro story shown before the welcome screen: five short flat-colour scenes with the mascot cast.
+// Animated intro story shown before the welcome screen: six short flat-colour scenes with the mascot cast.
 // Auto-advances (about 2.6 s a scene), tap to go faster, Skip to leave. With reduced motion it only advances on tap.
 import { h, svg } from "./dom.js";
 import { MASCOTS, ensureSprite } from "./mascots.js";
+import { trophySvg } from "./trophies.js";
 import { jingle, isSoundOn, setSoundOn } from "./sound.js";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,6 +12,8 @@ const buddy = (id, x, y, s, cls = "", delay = 0) => { const m = M[id];
   return `<svg class="sc-buddy ${cls}" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 120 120" style="--body:var(${m.body});--belly:var(--bel);--accent:var(${m.accent});--dark:var(--dk);animation-delay:${delay}s"><use href="#${id}"/></svg>`; };
 const STAR = "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14";
 const star = (x, y, s, delay, cls = "sc-star") => `<svg class="${cls}" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 40 40" style="animation-delay:${delay}s"><polygon points="${STAR}" fill="var(--gold)" stroke="var(--dk)" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const medalStar = (x, y, s, delay, fill, stroke) => `<svg class="sc-star" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 40 40" style="animation-delay:${delay}s"><polygon points="${STAR}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const trophy = (n, x, y, w, delay) => trophySvg(n, w, "sc-star").outerHTML.replace("<svg ", `<svg x="${x}" y="${y}" style="animation-delay:${delay}s" `);
 const spark = (x, y, s, delay) => `<svg class="sc-spark" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 20 20" style="animation-delay:${delay}s"><path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="currentColor"/></svg>`;
 
 const SCENES = [
@@ -44,6 +47,12 @@ const SCENES = [
     <circle class="sc-node" style="animation-delay:.9s" cx="200" cy="120" r="17" fill="var(--c3)"/><circle class="sc-node" style="animation-delay:1.2s" cx="252" cy="60" r="15" fill="var(--c4)"/>
     <circle class="sc-node" style="animation-delay:1.4s" cx="160" cy="172" r="16" fill="var(--c6)"/>
     ${buddy("ele", 214, 188, 96, "sc-bob")}${buddy("lion", 6, 196, 86, "sc-bob", .4)}` },
+  { title: "Earn rewards as you go.", sub: "Stars, medals and a trophy every 7 days.", art: () => `
+    <ellipse cx="160" cy="272" rx="150" ry="12" fill="var(--line)" opacity=".7"/>
+    ${medalStar(64, 22, 46, .3, "#cd8a4b", "#7a4a1d")}${medalStar(138, 8, 56, .5, "#d5d9e2", "#7b8494")}${medalStar(220, 22, 46, .7, "var(--gold)", "var(--dk)")}
+    ${trophy(1, 24, 96, 84, .95)}${trophy(2, 118, 90, 84, 1.25)}${trophy(3, 212, 96, 84, 1.55)}
+    ${spark(110, 84, 18, 1.2)}${spark(206, 78, 20, 1.5)}${spark(292, 100, 16, 1.8)}
+    ${buddy("fox", 8, 206, 62, "sc-hop", .4)}${buddy("lion", 250, 206, 62, "sc-hop", .7)}` },
   { title: "Ready to start?", sub: "Pick a buddy to learn with.", art: () => `
     <ellipse cx="160" cy="272" rx="150" ry="12" fill="var(--line)" opacity=".7"/>
     ${star(112, 14, 96, .2, "sc-bigstar")}${spark(70, 40, 20, 1.0)}${spark(236, 52, 24, 1.2)}${spark(96, 110, 16, 1.4)}${spark(222, 118, 18, 1.1)}

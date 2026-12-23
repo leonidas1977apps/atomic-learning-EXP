@@ -8,6 +8,8 @@ import { svg } from "./dom.js";
 import { LEVEL_NAMES } from "../core/placement.js";
 import { RULE, QUIZ_LEN } from "../core/popquiz.js";
 import { openPopQuiz } from "./popquiz.js";
+import { trophyShelf } from "./trophy-ui.js";
+import { trophySvg } from "./trophies.js";
 
 const MEDAL_COL = { gold: "var(--gold)", silver: "#c9ced8", bronze: "#cd8a4b" };
 /** Score line for every pop quiz taken, medal-coloured points, level reached under each point. */
@@ -40,7 +42,8 @@ export function renderHistory(root, app, ui) {
     h(".stats", stat(st.live, "day streak"), stat(st.longest, "longest"), stat(prog.size, `of ${app.topics.length} topics`), stat(reviewed, "revisited")),
     progressCard(app, ui),
     h(".card.streak14", h("h3", "14-day streak"), st.live >= 14 && h("span.crown", { title: "14 days in a row!" }, star("gold", 26)), h(".strip", Array.from({ length: 14 }, (_, i) => { const end = doneDays.has(today) ? today : addDays(today, -1), date = i < st.live ? addDays(end, i - (st.live - 1)) : null, m = date && bestMedal.get(date);
-      return h("span.day", { class: i < st.live ? "on" : i === st.live && doneDays.size >= 0 ? "soon" : "", title: m ? `Day ${i + 1} · ${m} pop quiz star` : `Day ${i + 1}` }, m ? h("span.dm", star(m, 16)) : null); })), h("p.muted.small", st.live >= 14 ? "14 days in a row. Brilliant." : `${Math.min(st.live, 14)} of 14 days. Learn something each day to fill the next one.`)),
+      return h("span.day", { class: i < st.live ? "on" : i === st.live && doneDays.size >= 0 ? "soon" : "", title: m ? `Day ${i + 1} · ${m} pop quiz star` : `Day ${i + 1}` }, m ? h("span.dm", star(m, 16)) : (i === 6 || i === 13) ? h("span.dm.tmark", { class: i < st.live ? "got" : "" }, miniCup()) : null); })), h("p.muted.small", st.live >= 14 ? `${st.live} days in a row. Brilliant. A trophy every 7 days.` : `${Math.min(st.live, 14)} of 14 days. ${st.live < 7 ? `Trophy 1 at day 7: ${7 - st.live} to go.` : `Trophy 2 at day 14: ${14 - st.live} to go.`}`)),
+    trophyShelf(app),
     due.length ? h(".card", h("h3", `Due for review (${due.length})`), h(".chips", due.slice(0, 12).map((p) => {
       const t = app.graph.byId.get(p.topicId); return h("button.chip", { style: { "--c": CATEGORIES[t.category].color }, onclick: () => ui.openTopic(t.id) }, t.title);
     }))) : null,
@@ -52,4 +55,5 @@ export function renderHistory(root, app, ui) {
         return h(".hrow", { onclick: () => ui.openTopic(t.id) }, h("span.mark", it.completionStatus === "completed" ? "✓" : "○"), h("span", t.title), it.kind === "review" && h("span.tag.review", "Review"), h("span.spacer"), catBadge(t.category)); })))
       : h("p.muted", "Your sessions will appear here."));
 }
+const miniCup = () => svg("svg", { viewBox: "0 0 24 24", width: 15, height: 15, "aria-hidden": "true", html: '<path d="M7 4h10v5a5 5 0 0 1-10 0z M5 5H3v2a3 3 0 0 0 3 3 M19 5h2v2a3 3 0 0 1-3 3 M12 14v4 M8 20h8" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' });
 const stat = (n, label) => h(".stat", h("b", String(n)), h("span", label));   // String(): a bare 0 would be dropped as "empty"

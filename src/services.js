@@ -1,4 +1,5 @@
 // Application service layer: orchestrates store + engine + AI. The UI only talks to this object.
+import { kindFor } from "./core/trophies.js";
 import { quizDue, untilNext, buildQuiz, medalFor, gauge, applyVerdict } from "./core/popquiz.js";
 import { createUser, createStreak, uid } from "./core/models.js";
 import { buildGraph } from "./core/graph.js";
@@ -110,9 +111,17 @@ export function createApp(store, topics) {
     _record(s, topicId, sessionItemId, confidenceRating, notes) {
       const date = app.today();
       s.completions.push({ id: uid("comp"), userId: s.user.id, topicId, sessionItemId, completedAt: nowISO(), date, confidenceRating, notes });
+      const before = s.streak?.current || 0;
       s.streak = recordCompletionDay(s.streak, date); s.user.learningStreak = s.streak.current;
+      // a trophy for every 7 days in a row. Art follows the global order earned (n), the name follows the position in this streak.
+      const cur = s.streak.current, list = (s.trophies ||= []);
+      if (cur > before && cur % 7 === 0 && list.at(-1)?.date !== date) list.push({ id: uid("tro"), n: list.length + 1, kind: kindFor(cur), date, day: cur, seen: false });
     },
 
+    /** Streak trophies. */
+    trophies: () => store.state.trophies || [],
+    unseenTrophy: () => (store.state.trophies || []).find((t) => !t.seen) || null,
+    markTrophySeen(id) { store.update((s) => { const t = (s.trophies || []).find((x) => x.id === id); if (t) t.seen = true; }); },
     /** Pop quiz (rule of 9). */
     quizDue: () => quizDue(store.state),
     bitesUntilQuiz: () => untilNext(store.state),
@@ -122,7 +131,7 @@ export function createApp(store, topics) {
       const total = questions.length, cats = [...new Set(questions.map((q) => q.category))], medal = medalFor(correct), verdict = gauge(correct, total);
       let res; store.update((s) => { (s.quizzes ||= []);
         const before = s.user.level.overall; res = applyVerdict(s.user.level, verdict, cats, LEVEL_NAMES);
-        s.quizzes.push({ id: uid("quiz"), date: app.today(), total, correct, medal: medal?.kind || null, verdict, levelBefore: before, levelAfter: s.user.level.overall, categories: cats, atCount: s.completions.length }); });
+        s.quizzes.push({ id: uid("quiz"), date: app.today(), total, correct, medal: medal?.kind || null, verdict, levelBefore: before, levelAfter: s.user.level.overall, moved: res.moved, categories: cats, atCount: s.completions.length }); });
       return { medal: medal?.kind || null, verdict, ...res };
     },
     /** Skipped: no penalty, no medal; the next quiz is due after 9 more bites. */

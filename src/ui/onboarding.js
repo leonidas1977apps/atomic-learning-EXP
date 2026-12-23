@@ -25,15 +25,15 @@ export function renderOnboarding(root, app) {
 }
 
 function welcome(go) {
-  return h(".onb-body.center",
-    h(".logo.brandlogo", h("img", { src: "icons/icon.svg", alt: "Atomic", width: 96, height: 96 })),
-    h("h1", "Learn something real in 3 minutes a day"),
+  const pts = [["Up to 3 topics a day", "Each one takes under a minute to read."], ["Built on what you know", "Every lesson connects to something you've already learned."],
+    ["A map that grows", "Watch your knowledge branch out over time."], ["Rewards that stack up", "Earn stars, medals and a new trophy for every 7 days in a row.", "rewards"]];
+  return h(".onb-body.center.welcome",
+    h(".logo.brandlogo", h("img", { src: "icons/icon.svg", alt: "", width: 110, height: 110 })),
+    h("h1.brand-name", "Atomic"),
+    h("h2.tagline", "Learn something real in 3 minutes a day"),
     h("p.lead", "Short, factual lessons that build on each other. No courses, just a small daily habit."),
-    h("ul.points",
-      h("li", h("b", "Up to 3 topics a day"), h("span", "Each one takes under a minute to read.")),
-      h("li", h("b", "Built on what you know"), h("span", "Every lesson connects to something you've already learned.")),
-      h("li", h("b", "A map that grows"), h("span", "Watch your knowledge branch out over time."))),
-    h(".foot", h("button.btn.primary", { onclick: () => go("audience") }, "Get started"), h("p.build", "EXP build 12")));
+    h("ul.points", pts.map(([t, d, cls], i) => h("li", { class: cls || "", style: { "--i": i } }, h("b", t), h("span", d)))),
+    h(".foot.reveal", { style: { "--n": pts.length } }, h("button.btn.primary", { onclick: () => go("audience") }, "Get started")));
 }
 
 function audience(go, app) {

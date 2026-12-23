@@ -43,6 +43,7 @@ export function starLayout(n) {
   rows.forEach((k, r) => { const x0 = (230 - (k * s + (k - 1) * g)) / 2; for (let c = 0; c < k; c++) out.push({ x: x0 + c * (s + g), y: top + r * (s + g), s }); });
   return out;
 }
+const MEDAL_FILL = { gold: "var(--gold)", silver: "#d5d9e2", bronze: "#cd8a4b" }, MEDAL_STROKE = { gold: "var(--dk)", silver: "#7b8494", bronze: "#7a4a1d" };
 const SPARKS = [[-150, -20, 1.2], [145, -60, 1.35], [-115, 110, 1.5], [132, 100, 1.62], [0, -138, 1.45], [-168, 60, 1.7], [168, 40, 1.8]];
 const BITS = [[-130, 190, 1.15], [-80, 150, 1.3], [-30, 210, 1.22], [30, 160, 1.4], [85, 200, 1.28], [135, 150, 1.5], [-110, 120, 1.6], [115, 110, 1.65]];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -60,7 +61,7 @@ export function starBurst(wrap) {
 }
 
 /** Mascot with a star above its head that pops in, then shines. tier "session" adds confetti. */
-export function celebration(id, { tier = "session", message = "", auto = true, count = null } = {}) {
+export function celebration(id, { tier = "session", message = "", auto = true, count = null, kind = "gold" } = {}) {
   ensureSprite();
   const win = h(".cel", { "data-tier": tier });
   // One star per bite completed: 1 = one big star, 2 = a pair, 3 = a pair with a bigger star above (triangle), more = tidy rows.
@@ -68,13 +69,13 @@ export function celebration(id, { tier = "session", message = "", auto = true, c
   const group = h(".cel-stars");
   starLayout(n).forEach(({ x, y, s }, i) => group.append(svg("svg", { viewBox: "0 0 40 40", class: "cel-star", "aria-hidden": "true",
     style: { left: x + "px", top: y + "px", width: s + "px", height: s + "px", margin: "0", "animation-delay": `${i * 0.14}s, ${1.5 + i * 0.14}s` } },
-    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: "var(--gold)", stroke: "var(--dk)", "stroke-width": 1.5, "stroke-linejoin": "round" }))));
+    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: MEDAL_FILL[kind] || MEDAL_FILL.gold, stroke: MEDAL_STROKE[kind] || MEDAL_STROKE.gold, "stroke-width": 1.5, "stroke-linejoin": "round" }))));
   if (count != null) { win.setAttribute("aria-label", `${count} bite${count === 1 ? "" : "s"} learned today`); win.setAttribute("role", "img"); }
   win.append(mascotSvg(id, "cel-hero"), group);
   SPARKS.forEach(([x, y, d]) => win.append(svg("svg", { viewBox: "0 0 20 20", class: "cel-spark", "aria-hidden": "true", style: { "--sx": x + "px", "--sy": y + "px", "--sd": d + "s" } },
     svg("path", { d: "M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z", fill: "currentColor" }))));
   if (tier === "session") BITS.forEach(([x, y, d], i) => win.append(svg("svg", { viewBox: "0 0 40 40", class: "cel-bit", "aria-hidden": "true", style: { "--bx": x + "px", "--by": y + "px", "--bd": d + "s" } },
-    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: i % 2 ? "var(--gold)" : "var(--accent)" }))));
+    svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill: i % 2 ? (MEDAL_FILL[kind] || MEDAL_FILL.gold) : "var(--accent)" }))));
   if (tier === "session") {
     const cols = ["var(--accent)", "var(--ok)", "var(--gold)", "var(--c3)", "var(--c4)"], n = 18;
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, dist = 70 + (i % 3) * 26;

@@ -12,7 +12,8 @@ const BARS = [
   { m: "C5 - G4 - E5 - C5 G4", b: ["C3", "C3", "G2", "G2"] },                // 2 bouncy: cutting into bites
   { m: "F4 A4 C5 - A4 C5 F5 -", b: ["F2", "C3", "F2", "C3"] },               // 3 steady: three minutes a day
   { m: "G4 B4 D5 G5 D5 B4 G4 -", b: ["G2", "D3", "G2", "D3"] },              // 4 flowing: everything connects
-  { m: "C5 E5 G5 C6 - - - -", b: ["C3", "-", "C3", "-"] },                   // 5 arrival: ta-da
+  { m: "G4 C5 E5 G5 C6 - E6 -", b: ["C3", "G2", "C3", "C3"] },                 // 5 rewards: a little fanfare
+  { m: "C5 E5 G5 C6 - - - -", b: ["C3", "-", "C3", "-"] },                   // 6 arrival: ta-da
 ];
 // small chimes timed to what happens on screen: [seconds into the bar, note]
 const SFX = [
@@ -20,6 +21,7 @@ const SFX = [
   [[1.15, "C6"], [1.4, "E6"], [1.65, "G6"]],
   [[0.6, "C6"], [1.15, "E6"], [1.7, "G6"]],
   [[0.3, "E6"], [0.6, "C6"], [0.9, "G6"], [1.2, "E6"], [1.4, "C6"]],
+  [[0.3, "C6"], [0.5, "E6"], [0.7, "G6"], [0.95, "E6"], [1.25, "G6"], [1.55, "C6"]],
   [[0.9, "E6"], [1.2, "G6"], [1.5, "C6"], [1.8, "E6"]],
 ];
 
@@ -52,11 +54,11 @@ export const jingle = {
     if (!isSoundOn() || !unlocked || !ctx) return;
     if (ctx.state !== "running") { ctx.resume?.().then(() => { if (ctx.state === "running") jingle.playBar(i); }); return; }
     const bar = BARS[Math.min(i, BARS.length - 1)], t0 = ctx.currentTime + 0.03; master.gain.cancelScheduledValues(t0); master.gain.setValueAtTime(0.5, t0);
-    bar.m.split(" ").forEach((n, k) => { if (n !== "-") tone(NOTE[n], t0 + k * STEP, i === 4 && k === 3 ? 1.6 : STEP * 0.9, { type: "square", gain: 0.045, lp: 2200 }); });
+    bar.m.split(" ").forEach((n, k) => { if (n !== "-") tone(NOTE[n], t0 + k * STEP, i === BARS.length - 1 && k === 3 ? 1.6 : STEP * 0.9, { type: "square", gain: 0.045, lp: 2200 }); });
     bar.b.forEach((n, k) => { if (n !== "-") tone(NOTE[n], t0 + k * STEP * 2, STEP * 1.8, { type: "triangle", gain: 0.12, lp: 900 }); });
     for (let k = 1; k < 8; k += 2) tick(t0 + k * STEP);
     SFX[i]?.forEach(([dt, n]) => tone(NOTE[n], t0 + dt, 0.35, { type: "sine", gain: 0.06, lp: 6000, attack: 0.005 }));
-    if (i === 4) [["C4", 0], ["E4", 0], ["G4", 0], ["C5", 0]].forEach(([n]) => tone(NOTE[n], t0 + 0.9, 1.9, { type: "triangle", gain: 0.05, lp: 1800 }));   // final chord rings out
+    if (i === BARS.length - 1) [["C4", 0], ["E4", 0], ["G4", 0], ["C5", 0]].forEach(([n]) => tone(NOTE[n], t0 + 0.9, 1.9, { type: "triangle", gain: 0.05, lp: 1800 }));   // final chord rings out
   },
   stop() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.0001, t + 0.25); },
 };
@@ -87,6 +89,19 @@ export const sfx = {
     const count = 12 + Math.min(6, n) * 3;
     for (let k = 0; k < count; k++) { const at = 0.35 + k * (1.7 / count) + Math.random() * 0.05; glint(t + at, SP[(k * 5 + Math.floor(Math.random() * 3)) % SP.length], 0.05 * (1 - k / (count * 1.3))); }
     shimmer(t + 0.3, 1.2, 0.02); shimmer(t + 1.0, 1.0, 0.014); }); },
+  /** Pop-quiz result jingle, bigger for better medals: riser, fanfare run, held chord and a glitter cascade timed to the star landing. */
+  medal(kind = "gold") { whenRunning(() => {
+    const T = { gold: { run: ["C5", "E5", "G5", "C6", "E6", "G6"], glit: 34, hold: 2.6 }, silver: { run: ["C5", "E5", "G5", "C6", "E6"], glit: 24, hold: 2.1 }, bronze: { run: ["C5", "E5", "G5", "C6"], glit: 15, hold: 1.7 }, none: { run: ["E5", "G5"], glit: 5, hold: 1.2 } }[kind] || { run: ["C5", "E5", "G5"], glit: 12, hold: 1.5 };
+    const t = ctx.currentTime + 0.05; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0.5, t);
+    if (kind !== "none") { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(1400, t + 0.55);   // riser into the star landing
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.5); g.gain.linearRampToValueAtTime(0.0001, t + 0.6); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.65); shimmer(t, 0.55, 0.012); }
+    const t1 = t + (kind === "none" ? 0.05 : 0.5);
+    T.run.forEach((nt, k) => { const at = t1 + k * 0.1; tone(NOTE[nt], at, 0.45, { type: "square", gain: 0.045, lp: 2600 }); tone(NOTE[nt] / 2, at, 0.45, { type: "triangle", gain: 0.07, lp: 1200 }); });
+    const t2 = t1 + T.run.length * 0.1;
+    [["C4", 0], ["G4", 0], ["C5", 0], ["E5", 0]].forEach(([nt]) => tone(NOTE[nt], t2, T.hold, { type: "triangle", gain: 0.06, lp: 2000 }));   // chord rings out
+    tone(NOTE.C3, t2, T.hold * 0.6, { type: "triangle", gain: 0.12, lp: 900 });
+    for (let k = 0; k < T.glit; k++) glint(t1 + 0.05 + k * (T.hold + 0.4) / T.glit + Math.random() * 0.04, SP[(k * 5 + Math.floor(Math.random() * 3)) % SP.length], 0.055 * (1 - k / (T.glit * 1.25)));
+    if (kind !== "none") { shimmer(t1, 1.4, 0.022); shimmer(t1 + 1.1, 1.2, 0.014); } }); },
   /** Tiny soft tap for buttons. */
   tap() { whenRunning(() => { const t = ctx.currentTime + 0.005; tone(880, t, 0.07, { type: "sine", gain: 0.05, lp: 4000, attack: 0.003 }); tone(1320, t + 0.025, 0.06, { type: "sine", gain: 0.03, lp: 5000, attack: 0.003 }); }); },
 };
