@@ -1,7 +1,7 @@
 // Today: one full-height "bite" page at a time, in a left-sliding carousel with progressive disclosure.
 // A bite unlocks only when the previous one is marked learned. The slide animation is CSS (300ms cubic ease-in-out).
 import { h, mount, fmtTime } from "./dom.js";
-import { star, celebration } from "./mascots.js";
+import { star, starBurst, celebration } from "./mascots.js";
 import { catBadge, quickRate, ytId, videoCard, precacheThumbs } from "./components.js";
 import { glossify } from "./gloss.js";
 import { CATEGORIES } from "../core/models.js";
@@ -31,7 +31,7 @@ function build(root, app, ui, sessionId) {
   if (idxFor !== sessionId) { idxFor = sessionId; idx = unlocked(); }
   idx = Math.min(idx, unlocked());
 
-  const meta = h(".meta"); const steps = h(".steps"); const earned = new Set(cur().items.filter((x) => x.completionStatus === "completed").map((x) => x.id));
+  const meta = h(".meta"); const steps = h(".steps"); const stepEls = new Map(); const earned = new Set(cur().items.filter((x) => x.completionStatus === "completed").map((x) => x.id));
   const track = h(".track");
   const slides = cur().items.map((it, i) => makeSlide(app, ui, sessionId, it, i, n, go));
   const finish = h(".slide.finish-slide", { "data-i": n });
@@ -45,12 +45,22 @@ function build(root, app, ui, sessionId) {
     track.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;   // GPU-composited: only transform + opacity animate
     [...slides.map((s) => s.el), finish].forEach((el, i) => { el.inert = i !== idx; el.setAttribute("aria-hidden", i !== idx); });
     const u = unlocked(); const session = cur();
-    mount(steps, session.items.map((it, i) => {
+    session.items.forEach((it, i) => {
       const state = it.completionStatus === "completed" ? "done" : i === u ? "now" : "lock";
-      const pop = state === "done" && !earned.has(it.id); if (state === "done") earned.add(it.id);   // pop only the moment it's earned
-      return h("button.step", { class: `${state} ${i === idx ? "cur" : ""} ${pop ? "pop" : ""}`, disabled: i > u, "aria-label": `Bite ${i + 1}${state === "done" ? " (completed, gold star)" : state === "lock" ? " (locked)" : ""}`, onclick: () => go(i) },
-        h("i"), h("span.lab", star(state === "done" ? "gold" : state === "now" ? "silver" : "faded", 24), String(i + 1)));
-    }));
+      let b = stepEls.get(it.id);
+      if (!b) { b = h("button.step", { onclick: () => go(i) }, h("i"), h("span.lab")); stepEls.set(it.id, b); }   // built once, so a running animation is never restarted by a re-render
+      const prev = b.dataset.state;
+      b.className = `step ${state} ${i === idx ? "cur" : ""} ${b.classList.contains("pop") ? "pop" : ""}`.replace(/\s+/g, " ").trim();
+      b.disabled = i > u;
+      b.setAttribute("aria-label", `Bite ${i + 1}${state === "done" ? " (completed, gold star)" : state === "lock" ? " (locked)" : ""}`);
+      if (prev !== state) {
+        b.dataset.state = state;
+        const sw = h("span.sw", star(state === "done" ? "gold" : state === "now" ? "silver" : "faded", 24));
+        b.querySelector(".lab").replaceChildren(sw, String(i + 1));
+        if (state === "done" && prev) { b.classList.add("pop"); starBurst(sw); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("pop"), 1800); }   // celebrate only the moment it's earned
+      }
+    });
+    if (!steps.children.length) mount(steps, session.items.map((it) => stepEls.get(it.id)));
     const st = app.streak(); const done = session.items.filter((x) => x.completionStatus === "completed").length;
     mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`) : null, h("span", fmtTime(session.totalEstimatedSec)));
     if (idx === n && !paint.shown) { paint.shown = true; setTimeout(() => finish.querySelector('.cel')?.play?.(), 450); }

@@ -32,9 +32,21 @@ export function star(kind = "silver", size = 24) {
     svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill, stroke, "stroke-width": 2, "stroke-linejoin": "round" }));
 }
 
-const SPARKS = [[-50, -8, 1.2], [48, -20, 1.35], [-38, 36, 1.5], [44, 34, 1.62], [0, -46, 1.45]];
-const BITS = [[-46, 120, 1.15], [-28, 96, 1.3], [-10, 130, 1.22], [12, 104, 1.4], [30, 126, 1.28], [48, 92, 1.5], [-38, 70, 1.6], [40, 66, 1.65]];
+const SPARKS = [[-150, -20, 1.2], [145, -60, 1.35], [-115, 110, 1.5], [132, 100, 1.62], [0, -138, 1.45], [-168, 60, 1.7], [168, 40, 1.8]];
+const BITS = [[-130, 190, 1.15], [-80, 150, 1.3], [-30, 210, 1.22], [30, 160, 1.4], [85, 200, 1.28], [135, 150, 1.5], [-110, 120, 1.6], [115, 110, 1.65]];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Sparkles and small stars that fly off a progress star (wrapper must be position:relative). */
+export function starBurst(wrap) {
+  if (reduced()) return;
+  const bit = (cls, x, y, d, inner, vb) => svg("svg", { viewBox: vb, class: cls, "aria-hidden": "true", style: { "--bx": x + "px", "--by": y + "px", "--sx": x + "px", "--sy": y + "px", "--bd": d + "s", "--sd": d + "s" } }, inner);
+  const poly = (fill) => svg("polygon", { points: "20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14", fill });
+  const spark = () => svg("path", { d: "M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z", fill: "currentColor" });
+  const els = [];
+  [[-20, -12, .55], [20, -16, .7], [-14, 14, .85], [18, 12, .95]].forEach(([x, y, d]) => els.push(bit("sw-spark", x, y, d, spark(), "0 0 20 20")));
+  [[-22, 30, .6], [-8, 38, .7], [8, 34, .8], [24, 28, .9], [-30, 18, 1], [30, 20, 1.05]].forEach(([x, y, d], i) => els.push(bit("sw-bit", x, y, d, poly(i % 2 ? "var(--gold)" : "var(--accent)"), "0 0 40 40")));
+  wrap.append(...els); setTimeout(() => els.forEach((e) => e.remove()), 2600);
+}
 
 /** Mascot with a star above its head that pops in, then shines. tier "session" adds confetti. */
 export function celebration(id, { tier = "session", message = "", auto = true } = {}) {

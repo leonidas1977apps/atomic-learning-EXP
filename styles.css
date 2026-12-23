@@ -387,3 +387,17 @@ ul.terms { margin:8px 0 0; padding-left:18px; font-size:14px; color:var(--muted)
 .cel-star { width:68px; height:68px; margin-left:-34px; }
 .cel-spark { top:34px; width:22px; height:22px; margin:-11px 0 0 -11px; }
 .cel-bit { top:34px; width:11px; height:11px; }
+/* EXP build 5.2: progress-star burst, 3x final star, smoother motion */
+.sw { position:relative; display:inline-flex; }
+.sw-bit, .sw-spark { position:absolute; left:50%; top:50%; opacity:0; pointer-events:none; will-change:transform,opacity; }
+.sw-bit { width:7px; height:7px; margin:-3.5px 0 0 -3.5px; animation:bitfall 1.3s var(--bd,.6s) ease-in forwards; }
+.sw-spark { width:13px; height:13px; margin:-6.5px 0 0 -6.5px; color:#fff; stroke:var(--gold); stroke-width:1.4px; paint-order:stroke; animation:twinkle .8s var(--sd,.6s) ease-out; }
+.step.pop .star { will-change:transform; }
+.cel { height:372px; max-width:360px; margin-top:84px; }
+.cel-star { top:0; width:204px; height:204px; margin-left:-102px; will-change:transform,opacity; }
+.cel-spark { top:102px; width:44px; height:44px; margin:-22px 0 0 -22px; will-change:transform,opacity; }
+.cel-bit { top:102px; width:24px; height:24px; margin:-12px 0 0 -12px; will-change:transform,opacity; }
+.cel-conf, .cel-hero { will-change:transform; }
+.cel.go .cel-star { animation:starbig 1.6s cubic-bezier(.25,.7,.3,1) forwards, shinepulse 1.2s 1.5s ease-in-out 2; }
+@keyframes starbig { 0%{opacity:0; transform:scale(1.9) rotate(-300deg)} 14%{opacity:1} 55%{transform:scale(.8) rotate(540deg)} 74%{transform:scale(1.12) rotate(720deg)} 88%{transform:scale(.97) rotate(720deg)} 100%{opacity:1; transform:scale(1) rotate(720deg)} }
+@keyframes shinepulse { 0%,100%{transform:scale(1) rotate(720deg)} 45%{transform:scale(1.07) rotate(720deg)} }
