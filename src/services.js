@@ -1,0 +1,105 @@
+// Application service layer: orchestrates store + engine + AI. The UI only talks to this object.
+import { createUser, createStreak, uid } from "./core/models.js";
+import { buildGraph } from "./core/graph.js";
+import { computeLayout } from "./core/layout.js";
+import { generateSession } from "./core/sessionEngine.js";
+import { buildContext, recommendNext } from "./core/scoring.js";
+import { buildProgress, isDue } from "./core/progress.js";
+import { recordCompletionDay, liveStreak } from "./core/streak.js";
+import { dayStr, addDays, nowISO, seededRng } from "./core/dates.js";
+import { buildPrompt, parseLessons, applyLessons } from "./ai/prompts.js";
+import { getProvider } from "./ai/providers.js";
+
+export function createApp(store, topics) {
+  const graph = buildGraph(topics);
+  let layout = null;
+  const app = {
+    graph, topics, store,
+    get state() { return store.state; },
+    today: () => addDays(dayStr(), store.state.settings.dayOffset || 0),
+    get layout() { return (layout ||= computeLayout(graph)); },
+
+    onboard(name, categories, level = null) {
+      store.update((s) => { s.user = createUser(name || "Learner", categories, level); s.streak = createStreak(s.user.id); });
+    },
+    /** Manually override placement (all categories). */
+    setLevel(n) {
+      store.update((s) => { const l = s.user.level; l.overall = n; l.name = ["", "Beginner", "Intermediate", "Advanced"][n]; for (const c of Object.keys(l.categories)) l.categories[c] = n; });
+    },
+    setPreferences({ categories, sessionSize }) {
+      store.update((s) => {
+        if (categories) { s.user.preferredCategories = categories; s.user.preferences.categories = categories;
+          for (const c of Object.keys(s.user.interestWeights)) s.user.interestWeights[c] = categories.length ? (categories.includes(c) ? 1 : 0.35) : 0.6; }
+        if (sessionSize) s.user.preferences.sessionSize = sessionSize;
+      });
+    },
+    setSettings(patch) { store.update((s) => Object.assign(s.settings, patch)); },
+
+    /** Today's session; generates (and optionally AI-enriches) it once per day. */
+    async ensureSession() {
+      const s = store.state; const today = app.today();
+      let session = s.sessions.find((x) => x.date === today);
+      if (session) return session;
+      session = generateSession({ graph, completions: s.completions, sessions: s.sessions, user: s.user, today });
+      session = await app.enrich(session);
+      // single update (one notification): never notify before the caller has registered the in-flight promise
+      store.update((st) => {
+        st.sessions.forEach((x) => { if (x.date < today && x.status !== "completed") x.status = "expired"; });
+        st.sessions.push(session); st.user.lastSessionDate = today;
+      });
+      return session;
+    },
+
+    /** Rewrite lessons with the configured LLM; any failure falls back to the seed lessons. */
+    async enrich(session) {
+      const cfg = store.state.settings; const provider = getProvider(cfg.provider);
+      if (!provider.generate || (provider.needsKey && !cfg.apiKey)) return session;
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const learned = [...new Set([...store.state.completions].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).map((c) => c.topicId))];
+        const { system, user } = buildPrompt({ graph, session, learned, user: store.state.user });
+        const text = await provider.generate({ system, user, signal: ctl.signal, settings: cfg });
+        return applyLessons(session, parseLessons(text, session));
+      } catch (e) { return { ...session, aiError: String(e.message || e).slice(0, 160) }; }
+      finally { clearTimeout(timer); }
+    },
+
+    /** Mark a session item learned. Records Completion, updates session status and streak. */
+    completeItem(itemId, { confidence = 2, notes = "" } = {}) {
+      store.update((s) => {
+        const session = s.sessions.find((x) => x.items.some((i) => i.id === itemId));
+        const item = session.items.find((i) => i.id === itemId);
+        if (item.completionStatus === "completed") return;
+        item.completionStatus = "completed";
+        session.status = session.items.every((i) => i.completionStatus === "completed") ? "completed" : "in_progress";
+        app._record(s, item.topicId, itemId, confidence, notes);
+      });
+    },
+    /** Review/learn a topic outside of a session (Topic Detail). */
+    completeTopic(topicId, { confidence = 2, notes = "" } = {}) {
+      store.update((s) => app._record(s, topicId, null, confidence, notes));
+    },
+    _record(s, topicId, sessionItemId, confidenceRating, notes) {
+      const date = app.today();
+      s.completions.push({ id: uid("comp"), userId: s.user.id, topicId, sessionItemId, completedAt: nowISO(), date, confidenceRating, notes });
+      s.streak = recordCompletionDay(s.streak, date); s.user.learningStreak = s.streak.current;
+    },
+
+    progress: () => buildProgress(store.state.completions),
+    streak: () => ({ ...store.state.streak, live: liveStreak(store.state.streak, app.today()) }),
+    context() {
+      const s = store.state;
+      return buildContext({ graph, completions: s.completions, sessions: s.sessions, user: s.user, today: app.today(), rng: seededRng(`map:${app.today()}:${s.completions.length}`) });
+    },
+    /** Map data: progress, due-for-review ids, suggested next topics. */
+    mapState() {
+      const ctx = app.context();
+      const due = new Set([...ctx.progress.values()].filter((p) => isDue(p, ctx.today)).map((p) => p.topicId));
+      const suggestions = recommendNext(ctx, 3);
+      return { progress: ctx.progress, due, suggestions, suggestedIds: new Set(suggestions.map((c) => c.topic.id)), lastTopicId: ctx.recentTopicIds[0] || null };
+    },
+    advanceDay() { store.update((s) => { s.settings.dayOffset = (s.settings.dayOffset || 0) + 1; }); },
+    reset() { store.reset(); layout = null; },
+  };
+  return app;
+}

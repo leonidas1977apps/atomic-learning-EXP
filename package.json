@@ -1,0 +1,1 @@
+{"name":"atomic-learning-exp","version":"1.0.0","type":"module","scripts":{"start":"ruby server.rb 8080","test":"node test/engine.test.mjs"}}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="A 3-minute daily learning habit: short, factual bites that build on each other.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Atomic EXP">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Atomic Learning EXP</title>
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- shared gradients for trophy icons (silver = upcoming, gold = earned) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="g-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f4f6"/><stop offset=".55" stop-color="#b8bec9"/><stop offset="1" stop-color="#8a919e"/></linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a3"/><stop offset=".5" stop-color="#f5b81c"/><stop offset="1" stop-color="#c77700"/></linearGradient>
+  </defs></svg>
+  <div class="app">
+    <header class="top"><span class="brand">◉ Atomic</span><button id="gear" class="icon" aria-label="Settings">⚙</button></header>
+    <main id="main"></main>
+    <nav>
+      <button data-tab="today"><span>☀</span>Today</button>
+      <button data-tab="map"><span>✦</span>Map</button>
+      <button data-tab="history"><span>☰</span>History</button>
+    </nav>
+    <div id="sheet"></div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+  <script>
+    // Service worker needs HTTPS (or localhost); on plain http over Wi-Fi it is skipped and the app still works.
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+// "In plain terms": a short everyday-language explainer with an example, per topic id (<= ~35 words).
+export default {
+  "political-ideologies": "Think of a shared meal: one person wants everyone to split the bill equally, another wants each to pay for what they ate. Ideologies are bigger versions of such views about fairness.",
+  "institutions-separation-of-powers": "In a football match, one group writes the rules, another plays, and the referee decides disputes. Governments split power similarly so no single person controls everything.",
+  "democracy-authoritarianism": "In a club where members vote on the committee, leaders can be replaced. In a club run by one person who never allows a vote, they cannot. That is the core difference.",
+  "constitutional-law": "A constitution is like the rulebook of a board game that even the host must follow. It says who can do what, and what no player is allowed to do.",
+  "branches-of-government": "A town makes a rule that dogs must be leashed. The council writes it, the park rangers enforce it, and a judge decides if a dispute about a fine is fair.",
+  "electoral-systems": "Imagine ten friends pick a film: if the most votes wins outright, a 30 percent favourite can win. If seats are shared by share of votes, smaller choices get a say too.",
+  "public-policy": "A city has too much traffic. It could build roads, add bus lanes or charge a fee to drive in. Choosing among such options is public policy.",
+  "political-economy": "When a government taxes fuel, drivers and shops both feel it and push back. Politics sets the economic rules, and economic effects in turn shape votes.",
+  "civil-liberties-human-rights": "You can post an opinion online and not be arrested for it, and you get a fair hearing if accused. These protections stop the state from overreaching.",
+  "federal-unitary-states": "In a federal country, a state can set its own school rules while the national government handles defence. In a unitary country, the capital decides and local offices follow.",
+  "political-legitimacy": "People stop at a red light even when no one is watching because they accept the rules as fair. Governments need the same acceptance to work without constant force.",
+  "political-representation": "You cannot attend every meeting, so you pick someone to speak for you. Representation is that link, and it works only if they listen to people like you.",
+  "bureaucracy": "When parliament passes a law on driving licences, clerks and inspectors process the applications. Those officials, following set rules, are the bureaucracy.",
+  "judicial-review": "A town council passes a rule that clashes with the national constitution. A court can say the rule is invalid, like a referee cancelling a goal that broke the rules.",
+  "accountability": "If a school spends its budget badly, parents can ask questions, auditors can check the books, and voters can respond. That ability to demand answers is accountability.",
+  "interest-groups-lobbying": "A group of cyclists meets a councillor to ask for safer lanes. Groups like this organise to push their cause, as do many industries and unions.",
+  "populism-nationalism": "A speaker says 'ordinary people are being ignored by the elite' or 'our nation comes first'. The first is a populist theme, the second a nationalist one.",
+  "propaganda-public-opinion": "A poster that shows only the good news about a leader is trying to shape your view. Polls instead ask a sample of people what they actually think.",
+  "election-campaigns": "Before voting day, candidates knock on doors, run ads and give speeches. They are trying to win over undecided voters and make sure supporters actually turn out.",
+  "decentralisation": "Instead of the capital deciding where every local bus runs, the town decides. Decentralisation moves decisions closer to the people affected.",
+  "civil-disobedience": "Protesters sit in a road without permission, stay peaceful and accept arrest to draw attention to a law they see as unjust. That is civil disobedience.",
+  "polarisation": "Two groups at a party start only talking to their own side and see the others as enemies, not just people who disagree. Politics can drift the same way.",
+  "corruption-governance": "A clerk who asks for a secret payment to speed up a permit is corrupt. Clear rules, audits and an open press make such deals harder to hide.",
+  "welfare-state": "If you lose your job, an unemployment payment helps cover rent while you search. Funded by taxes, such support is a core part of a welfare state."
+};
