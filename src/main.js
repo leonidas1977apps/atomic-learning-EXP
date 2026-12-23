@@ -2,6 +2,7 @@ import { loadSeedTopics } from "./data/index.js";
 import { Store } from "./storage/store.js";
 import { createApp } from "./services.js";
 import { renderToday } from "./ui/today.js";
+import { sfx } from "./ui/sound.js";
 import { renderMap } from "./ui/map.js";
 import { renderHistory } from "./ui/history.js";
 import { openTopicSheet } from "./ui/detail.js";
@@ -64,3 +65,6 @@ app.store.subscribe(() => {
 });
 ui.rerender();
 window.app = app; // handy for debugging in the console
+
+// soft tap sound on buttons and tabs (not on the rating buttons, which play the star sound; not in the intro story or tour)
+document.addEventListener("click", (e) => { const b = e.target.closest?.("nav button, .btn, .textlink, #nav-handle"); if (b && !b.closest(".story, .tour, .rate-row")) sfx.tap(); });

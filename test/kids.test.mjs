@@ -34,7 +34,7 @@ try {
     assert(countWords(L.plain) <= 36 && countWords(L.plain) >= 6, `${t.id} plain length ${countWords(L.plain)}`);
     assert(L.atomicHabit && countWords(L.atomicHabit) <= 28, t.id + " habit");
     assert(t.estimatedReadSec <= 60, `${t.id} read time ${t.estimatedReadSec}`);
-    assert(t.video === null, t.id + " no videos for kids");
+    assert(t.video === null || (/^[\w-]{11}$/.test(t.video.id) && t.video.minutes <= 9), t.id + " kids video must be a reviewed 11-char id, 9 min or less");
     if (t.difficulty === 1) assert(!t.parentTopicId, t.id + " level-1 is a root");
     else { const p = graph.byId.get(t.parentTopicId); assert(p && p.difficulty === t.difficulty - 1 && t.prerequisites.includes(p.id), t.id + " parent chain"); }
     assert(graph.adj.get(t.id).size >= 1, t.id + " connected");

@@ -1,7 +1,7 @@
 import { h, mount, fmtDate } from "./dom.js";
 import { openSheet, closeSheet } from "./sheet.js";
 import { CATEGORIES } from "../core/models.js";
-import { catBadge, diffDots, topicChip, completionPanel, videoCard } from "./components.js";
+import { catBadge, diffDots, topicChip, completionPanel, videoCard, kidsVideoCard } from "./components.js";
 import { relationsOf } from "../core/graph.js";
 import { INTERVALS, isDue } from "../core/progress.js";
 import { videoSearchUrl } from "../core/sessionEngine.js";
@@ -16,6 +16,7 @@ export function openTopicSheet(app, topicId, ui) {
     const p = app.progress().get(id); const s = app.state;
     const item = [...s.sessions].reverse().flatMap((x) => x.items).find((i) => i.topicId === id);
     const lesson = item ? { coreInsight: item.coreInsight, keyFacts: item.keyFacts, whyItMatters: item.whyItMatters, atomicHabit: item.atomicHabit, plain: item.plain || t.lesson.plain } : t.lesson;
+    const kids = s.user?.audience === "u16";
     const mine = s.completions.filter((c) => c.topicId === id).reverse();
     const group = (title, topics) => topics.length ? h(".group", h("h4", title), h(".chips", topics.map((x) => topicChip(x, open, app.progress().has(x.id) ? "learned" : "")))) : null;
     body.style.setProperty("--c", CATEGORIES[t.category].color);
@@ -28,7 +29,8 @@ export function openTopicSheet(app, topicId, ui) {
       h("h2.title", t.title), h("p.insight", lesson.coreInsight), lesson.plain && h(".plain", h("b", "In plain terms"), h("p", lesson.plain)),
       h("ul.facts", lesson.keyFacts.map((f) => h("li", f))),
       h(".pair", h(".mini", h("b", "Why it matters"), h("p", lesson.whyItMatters)), h(".mini.habit", h("b", "Atomic habit"), h("p", lesson.atomicHabit))),
-      t.video || item?.videoUrl
+      kids ? (t.video ? kidsVideoCard({ url: `https://www.youtube.com/watch?v=${t.video.id}`, title: t.video.title, meta: { channel: t.video.channel, minutes: t.video.minutes } }) : null)
+      : t.video || item?.videoUrl
         ? videoCard({ url: item?.videoUrl || `https://www.youtube.com/watch?v=${t.video.id}`, title: item?.videoTitle || t.video.title, meta: item?.videoMeta || { channel: t.video?.channel, minutes: t.video?.minutes } })
         : h("a.video", { href: videoSearchUrl(t.title), target: "_blank", rel: "noopener" }, "▶ Search YouTube for this topic"),
       slot,

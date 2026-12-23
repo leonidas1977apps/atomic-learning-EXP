@@ -60,3 +60,33 @@ export const jingle = {
   },
   stop() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.0001, t + 0.25); },
 };
+
+// ---- Interaction sounds (same synth, same on/off switch) ----
+const SP = [1046.5, 1318.5, 1568, 2093, 2637, 3136];   // C pentatonic sparkle ladder, C6 up to G7
+function whenRunning(fn) {
+  if (!isSoundOn()) return; const c = ensure(); if (!c) return; unlocked = true;
+  if (c.state === "running") fn(); else c.resume?.().then(() => { if (c.state === "running") fn(); }).catch(() => {});
+}
+function shimmer(t, dur, gain) {   // a breath of glitter: high-passed noise that fades
+  const len = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = buf; f.type = "highpass"; f.frequency.value = 7500; g.gain.value = gain;
+  s.connect(f); f.connect(g); g.connect(master); s.start(t);
+}
+const glint = (t, f, gain = 0.05) => { tone(f, t, 0.28, { type: "sine", gain, lp: 9000, attack: 0.004 }); tone(f * 2, t, 0.14, { type: "triangle", gain: gain * 0.35, lp: 9000, attack: 0.004 }); };
+
+export const sfx = {
+  /** A star is earned: soft pop, then a quick rising sparkle. */
+  star() { whenRunning(() => { const t = ctx.currentTime + 0.02; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0.5, t);
+    tone(392, t, 0.12, { type: "triangle", gain: 0.1, lp: 1500 });
+    SP.slice(0, 5).forEach((f, k) => glint(t + 0.07 + k * 0.065, f, 0.055)); shimmer(t + 0.12, 0.45, 0.018); }); },
+  /** Session complete: bright fanfare chord, then a long cascade of sparkles. `n` = stars earned (more stars, more glitter). */
+  finish(n = 3) { whenRunning(() => { const t = ctx.currentTime + 0.03; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0.5, t);
+    [["C5", 0], ["E5", 0.09], ["G5", 0.18], ["C6", 0.27]].forEach(([nt, dt]) => { tone(NOTE[nt], t + dt, 0.5, { type: "square", gain: 0.04, lp: 2400 }); tone(NOTE[nt] / 2, t + dt, 0.5, { type: "triangle", gain: 0.07, lp: 1200 }); });
+    [["C4", 0.4], ["E4", 0.4], ["G4", 0.4], ["C5", 0.4]].forEach(([nt, dt]) => tone(NOTE[nt], t + dt, 1.6, { type: "triangle", gain: 0.06, lp: 2000 }));   // chord rings out
+    const count = 12 + Math.min(6, n) * 3;
+    for (let k = 0; k < count; k++) { const at = 0.35 + k * (1.7 / count) + Math.random() * 0.05; glint(t + at, SP[(k * 5 + Math.floor(Math.random() * 3)) % SP.length], 0.05 * (1 - k / (count * 1.3))); }
+    shimmer(t + 0.3, 1.2, 0.02); shimmer(t + 1.0, 1.0, 0.014); }); },
+  /** Tiny soft tap for buttons. */
+  tap() { whenRunning(() => { const t = ctx.currentTime + 0.005; tone(880, t, 0.07, { type: "sine", gain: 0.05, lp: 4000, attack: 0.003 }); tone(1320, t + 0.025, 0.06, { type: "sine", gain: 0.03, lp: 5000, attack: 0.003 }); }); },
+};

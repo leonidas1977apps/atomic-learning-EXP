@@ -3,6 +3,7 @@
 import { h, mount, fmtTime } from "./dom.js";
 import { star, starBurst, celebration } from "./mascots.js";
 import { startTour } from "./tour.js";
+import { sfx } from "./sound.js";
 import { catBadge, quickRate, ytId, videoCard, precacheThumbs } from "./components.js";
 import { glossify } from "./gloss.js";
 import { CATEGORIES } from "../core/models.js";
@@ -62,7 +63,7 @@ function build(root, app, ui, sessionId) {
     idx = i; paint(); (i === n ? finish : slides[i].scroll).scrollTo?.(0, 0);
   }
   function paint() {
-    if (idx !== lastIdx) { lastIdx = idx; setCompact(false); }
+    if (idx !== lastIdx) { lastIdx = idx; setCompact(false); if (idx === n) setTimeout(() => sfx.finish(app.todaySession()?.items.filter((x) => x.completionStatus === "completed").length || 3), 450); }
     document.body.classList.toggle("on-finish", idx === n);   // finish page goes full-screen: no header, no tab bar
     if (idx !== n) document.body.classList.remove("nav-open");
     track.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;   // GPU-composited: only transform + opacity animate
@@ -80,7 +81,7 @@ function build(root, app, ui, sessionId) {
         b.dataset.state = state;
         const sw = h("span.sw", star(state === "done" ? "gold" : state === "now" ? "silver" : "faded", 24));
         b.querySelector(".lab").replaceChildren(sw, String(i + 1));
-        if (state === "done" && prev) { b.classList.add("pop"); starBurst(sw); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("pop"), 1800); }   // celebrate only the moment it's earned
+        if (state === "done" && prev) { b.classList.add("pop"); starBurst(sw); sfx.star(); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("pop"), 1800); }   // celebrate only the moment it's earned
       }
     });
     if (!steps.children.length) mount(steps, session.items.map((it) => stepEls.get(it.id)));

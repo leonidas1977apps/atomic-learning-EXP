@@ -40,6 +40,24 @@ export function videoCard({ url, title, meta }) {
     h(".vc-info", h("b", title), h("span.muted", meta?.channel ? `${meta.channel} · ` : "", h("a", { href: `https://www.youtube.com/watch?v=${id}`, target: "_blank", rel: "noopener noreferrer" }, "Open on YouTube ↗"))));
 }
 
+/** Under-16 video card. Privacy first: nothing is requested from YouTube until the child taps. The poster is our own artwork (no YouTube thumbnail),
+ *  and the player uses the no-cookie domain with suggestions limited to the same channel. No outbound YouTube link. */
+export function kidsVideoCard({ url, title, meta }) {
+  const id = ytId(url); if (!id) return null;
+  const thumb = h(".thumb.kv");
+  mount(thumb, h("button.poster.kv-poster", { type: "button", "aria-label": `Play optional video: ${title}`, onclick: play },
+    h("span.kv-art", h("span.play", "▶")), h("span.kv-title", title), h("span.dur", meta?.minutes ? `Optional · ${meta.minutes} min` : "Optional")));
+  function play() {
+    const frame = h("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&cc_load_policy=0`, title,
+      allow: "autoplay; encrypted-media; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" });
+    const cover = h(".loading", h("i.spin"), h("span", "Loading video…"));
+    frame.addEventListener("load", () => { frame.classList.add("ready"); setTimeout(() => cover.remove(), 250); });
+    mount(thumb, frame, cover);
+  }
+  return h(".video-card.kv-card", thumb,
+    h(".vc-info", h("b", title), h("span.muted", meta?.channel ? `${meta.channel} · ` : "", "Plays from YouTube when you tap")));
+}
+
 export const catBadge = (cat) => h("span.badge", { style: { "--c": CATEGORIES[cat].color } }, CATEGORIES[cat].label);
 export const diffDots = (d) => h("span.diff", { title: `Difficulty ${d}/3` }, [1, 2, 3].map((i) => h("i", { class: i <= d ? "on" : "" })));
 export const topicChip = (topic, onOpen, state) =>

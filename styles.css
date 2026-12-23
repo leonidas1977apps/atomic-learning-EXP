@@ -512,3 +512,8 @@ body.tour-lock { overflow:hidden; }
 .story .foot { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:96px; }
 .story-replay { align-self:center; } .story-replay[hidden], .story-row[hidden] { display:none; }
 .textlink .sep { text-decoration:none; display:inline-block; }
+/* build 10: under-16 video card (own artwork, nothing loads from YouTube until tapped) */
+.kv-card .kv-poster { background:linear-gradient(135deg, color-mix(in srgb, var(--c, var(--accent)) 55%, #1b2150), #1b2150); color:#fff; }
+.kv-card .kv-art { position:absolute; inset:0; }
+.kv-card .kv-title { position:absolute; left:14px; right:14px; bottom:14px; font-weight:800; font-size:15px; line-height:1.25; padding-right:92px; text-shadow:0 1px 6px rgba(0,0,0,.4); }
+.kv-card .thumb iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
